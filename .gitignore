@@ -99,3 +99,4 @@ node_modules/
 /.temp
 /tmp
 /.phpstan-tmp
+/.phpunit.cache

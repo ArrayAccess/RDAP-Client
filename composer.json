@@ -40,6 +40,8 @@
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^13.5",
         "rector/rector": "^2.9",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "symplify/easy-coding-standard": "^13.3"
@@ -52,6 +54,11 @@
             "ArrayAccess\\RdapClient\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "ArrayAccess\\RdapClient\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "check": [
             "@check:lint",
@@ -62,13 +69,14 @@
         ],
         "check:cs": "ecs check --clear-cache",
         "check:deps": "composer-dependency-analyser",
-        "check:lint": "parallel-lint --no-progress src ecs.php rector.php",
+        "check:lint": "parallel-lint --no-progress src tests ecs.php rector.php",
         "check:phpstan": "phpstan analyse --no-progress",
         "check:rector": "rector process --dry-run --clear-cache",
         "fix": [
             "rector process --clear-cache",
             "ecs check --fix --clear-cache"
-        ]
+        ],
+        "test": "phpunit"
     },
     "scripts-descriptions": {
         "check": "Runs every check",
@@ -77,6 +85,7 @@
         "check:lint": "Checks the syntax against the running PHP version",
         "check:phpstan": "Runs the static analysis",
         "check:rector": "Lists the changes Rector would make",
-        "fix": "Applies Rector, then ECS"
+        "fix": "Applies Rector, then ECS",
+        "test": "Runs the test suite"
     }
 }
