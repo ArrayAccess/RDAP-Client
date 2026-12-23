@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
@@ -9,6 +10,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\Ipv6Response;
 use ArrayAccess\RdapClient\Services\Ipv6Service;
+
 use function sprintf;
 
 class IPv6Protocol extends AbstractIPProtocol
@@ -61,8 +63,8 @@ class IPv6Protocol extends AbstractIPProtocol
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
                     $request->getProtocol()::class,
-                    static::class
-                )
+                    static::class,
+                ),
             );
         }
 

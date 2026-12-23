@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -11,12 +12,11 @@ use ArrayAccess\RdapClient\Response\Data\ObjectClassName;
  */
 abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName
 {
-
     /**
      * @param RdapResponseDataNamedInterface ...$values
      */
     public function __construct(
-        RdapResponseDataNamedInterface ...$values
+        RdapResponseDataNamedInterface ...$values,
     ) {
         $object = $this->getObjectClassName();
         foreach ($values as $val) {
@@ -40,7 +40,7 @@ abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResp
     public function getPlainData(): array
     {
         $values = [
-            $this->getObjectClassName()->getName() => $this->getObjectClassName()->getPlainData()
+            $this->getObjectClassName()->getName() => $this->getObjectClassName()->getPlainData(),
         ];
         foreach ($this->getValues() as $value) {
             $name = $value->getName();

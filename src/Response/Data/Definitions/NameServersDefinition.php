@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -15,7 +16,7 @@ class NameServersDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyN
      * @param RdapResponseDataNamedInterface ...$values
      */
     public function __construct(
-        RdapResponseDataNamedInterface ...$values
+        RdapResponseDataNamedInterface ...$values,
     ) {
         foreach ($values as $value) {
             $this->values[$value->getName()] = $value;
@@ -26,15 +27,15 @@ class NameServersDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyN
     /**
      * @return LdhName|null
      */
-    public function getLdhName() : ?LdhName
+    public function getLdhName(): ?LdhName
     {
-        return $this->values['ldhName']??null;
+        return $this->values['ldhName'] ?? null;
     }
 
     /**
      * @return ObjectClassName<"nameserver">
      */
-    public function getObjectClassName() : ObjectClassName
+    public function getObjectClassName(): ObjectClassName
     {
         return $this->values['objectClassName'];
     }
@@ -42,8 +43,8 @@ class NameServersDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyN
     /**
      * @return IpAddresses|null
      */
-    public function getIpAddresses() : ?IpAddresses
+    public function getIpAddresses(): ?IpAddresses
     {
-        return $this->values['ipAddresses']??null;
+        return $this->values['ipAddresses'] ?? null;
     }
 }

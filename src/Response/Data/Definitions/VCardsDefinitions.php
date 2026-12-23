@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -18,7 +19,7 @@ class VCardsDefinitions extends AbstractRdapResponseDataRecursiveArrayEmptyName
      */
     public function __construct(
         VCardDefinition $vCardDefinition,
-        VCardDefinition ...$vCardDefinitions
+        VCardDefinition ...$vCardDefinitions,
     ) {
         $this->values = [$vCardDefinition];
         foreach ($vCardDefinitions as $definition) {

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -66,33 +67,33 @@ class EventsCollection extends AbstractRdapResponseDataRecursiveArrayEmptyName i
     /**
      * @return EventAction|null
      */
-    public function getAction() : ?EventAction
+    public function getAction(): ?EventAction
     {
-        return $this->values['eventAction']??null;
+        return $this->values['eventAction'] ?? null;
     }
 
     /**
      * @return EventActor|null
      */
-    public function getActor() : ?EventActor
+    public function getActor(): ?EventActor
     {
-        return $this->values['eventActor']??null;
+        return $this->values['eventActor'] ?? null;
     }
 
     /**
      * @return EventDate|null
      */
-    public function getDate() : ?EventDate
+    public function getDate(): ?EventDate
     {
-        return $this->values['eventDate']??null;
+        return $this->values['eventDate'] ?? null;
     }
 
     /**
      * @return Links|null
      */
-    public function getLinks() : ?Links
+    public function getLinks(): ?Links
     {
-        return $this->values['links']??null;
+        return $this->values['links'] ?? null;
     }
 
     /**

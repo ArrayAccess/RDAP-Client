@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
@@ -10,10 +11,10 @@ interface RdapResponseDataRecursiveNamedInterface extends
     /**
      * @return string
      */
-    public function getName() : string;
+    public function getName(): string;
 
     /**
      * @return RdapResponseDataInterface|array|RdapResponseDataInterface[]
      */
-    public function getValues() : RdapResponseDataInterface|array;
+    public function getValues(): RdapResponseDataInterface|array;
 }

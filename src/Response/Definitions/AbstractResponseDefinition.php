@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Definitions;
@@ -88,6 +89,7 @@ use ArrayAccess\RdapClient\Response\Data\VcardArray;
 use ArrayAccess\RdapClient\Response\Data\ZoneSigned;
 use ArrayAccess\RdapClient\Response\Traits\AssertionTrait;
 use Throwable;
+
 use function array_filter;
 use function array_shift;
 use function array_values;
@@ -100,6 +102,7 @@ use function json_decode;
 use function json_encode;
 use function property_exists;
 use function sprintf;
+
 use const JSON_UNESCAPED_SLASHES;
 
 abstract class AbstractResponseDefinition implements RdapResponseDefinitionInterface
@@ -187,12 +190,12 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      * @param RdapResponseInterface $rdapResponseObject
      */
     public function __construct(
-        protected RdapResponseInterface $rdapResponseObject
+        protected RdapResponseInterface $rdapResponseObject,
     ) {
         $json = json_decode($rdapResponseObject->getResponseJson(), true);
         if (!is_array($json)) {
             throw new InvalidDataTypeException(
-                'Response is not valid json content'
+                'Response is not valid json content',
             );
         }
         foreach ($json as $key => $item) {
@@ -200,8 +203,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 throw new InvalidDataTypeException(
                     sprintf(
                         'Root key only accepted key string: %s given',
-                        gettype($key)
-                    )
+                        gettype($key),
+                    ),
                 );
             }
 
@@ -233,8 +236,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     protected function createObject(
         string $keyName,
         mixed $valueData,
-        int $depth
-    ) : RdapResponseDataInterface {
+        int $depth,
+    ): RdapResponseDataInterface {
         switch ($keyName) {
             case 'rdapConformance':
             case 'status':
@@ -321,7 +324,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'link':
                 $this->assertArray($valueData, $keyName);
                 $this->assertArrayStringKey($valueData, $keyName);
-                $hrefLang = $valueData['hreflang']??null;
+                $hrefLang = $valueData['hreflang'] ?? null;
                 if ($hrefLang !== null) {
                     $this->assertArrayStringValue($hrefLang);
                 }
@@ -332,7 +335,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         $keyName,
                         $item,
-                        $depth
+                        $depth,
                     );
                 }
                 if ($hrefLang !== null) {
@@ -377,20 +380,20 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'secureDNS':
                 $this->assertArray($valueData, $keyName);
                 $data = [];
-                if (($valueData['delegationSigned']??null) !== null) {
+                if (($valueData['delegationSigned'] ?? null) !== null) {
                     $this->assertBoolean($valueData['delegationSigned'], $keyName);
                     $data[] = new DelegationSigned($valueData['delegationSigned']);
-                } elseif (($valueData['zoneSigned']??null) !== null) {
+                } elseif (($valueData['zoneSigned'] ?? null) !== null) {
                     $this->assertBoolean($valueData['zoneSigned'], $keyName);
                     $data[] = new ZoneSigned($valueData['zoneSigned']);
-                } elseif (($valueData['dsData']??null) !== null) {
+                } elseif (($valueData['dsData'] ?? null) !== null) {
                     $this->assertArray($valueData['dsData'], $keyName);
                     $values = [];
                     foreach ($valueData['dsData'] as $item) {
                         $values[] = $this->createObject(
                             DsDataDefinition::class,
                             $item,
-                            $depth + 1
+                            $depth + 1,
                         );
                     }
                     $values = array_filter($values, static function ($item) {
@@ -411,7 +414,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         VCardsDefinitions::class,
                         $item,
-                        $depth + 1
+                        $depth + 1,
                     );
                 }
                 $values = array_filter($values, static function ($item) {
@@ -445,54 +448,54 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         $keyMatch,
                         $item,
-                        $depth + 1
+                        $depth + 1,
                     );
                 }
                 $data = match ($keyName) {
                     'notices' => new Notices(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof NoticesDefinition;
-                        })
+                        }),
                     )),
                     'nameservers' => new NameServers(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof NameServersDefinition;
-                        })
+                        }),
                     )),
                     'entities' => new Entities(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof EntityDefinitionObjectClassName;
-                        })
+                        }),
                     )),
                     'remarks' => new Remarks(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof RemarksDefinition;
-                        })
+                        }),
                     )),
                     'publicIds' => new PublicIds(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof PublicIdsDefinitions;
-                        })
+                        }),
                     )),
                     'events' => new Events(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof EventsCollection;
-                        })
+                        }),
                     )),
                     'links' => new Links(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof Link;
-                        })
+                        }),
                     )),
                     'asEventActor' => new AsEventActor(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof EventsCollection;
-                        })
+                        }),
                     )),
                     'networks' => new Networks(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof NetworksDefinition;
-                        })
+                        }),
                     )),
                 };
                 break;
@@ -510,31 +513,31 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         $target,
                         $item,
-                        $depth
+                        $depth,
                     );
                 }
                 $data = match ($keyName) {
                     'domainSearchResults' => new DomainSearchResults(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof DomainDefinitionObjectClassName;
-                        })
+                        }),
                     )),
                     'entitySearchResults' => new EntitySearchResults(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof EntityDefinitionObjectClassName;
-                        })
+                        }),
                     )),
                     'nameserverSearchResults' => new NameserverSearchResults(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof NameserverDefinitionObjectClassName;
-                        })
+                        }),
                     )),
                 };
                 break;
             case EmptyObject::class:
                 $data = new EmptyObject();
                 break;
-            // vCard
+                // vCard
             case VCardDefinition::class:
                 $this->assertArray($valueData, $keyName);
                 $valueData = array_values($valueData);
@@ -562,13 +565,13 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $object = $this->createObject(
                     NamedRecursiveObjectData::class,
                     $object,
-                    $depth + 1
+                    $depth + 1,
                 );
                 $data = new VCardDefinition(
                     $name,
                     $object,
                     $typeValue,
-                    ...$valueData
+                    ...$valueData,
                 );
                 break;
             case VCardsDefinitions::class:
@@ -581,11 +584,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $item = $this->createObject(
                         VCardDefinition::class,
                         $item,
-                        $depth + 1
+                        $depth + 1,
                     );
                     $values[] = $item;
                 }
-                $data= new VCardsDefinitions(...array_values(array_filter($values, static function ($item) {
+                $data = new VCardsDefinitions(...array_values(array_filter($values, static function ($item) {
                     return $item instanceof VCardDefinition;
                 })));
                 break;
@@ -597,7 +600,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         $k,
                         $item,
-                        $depth
+                        $depth,
                     );
                 }
                 $data = new PublicIdsDefinitions(...array_values(array_filter($values, static function ($item) {
@@ -622,7 +625,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $values[] = $this->createObject(
                         $key,
                         $item,
-                        $depth+1
+                        $depth + 1,
                     );
                 }
                 try {
@@ -631,26 +634,26 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                             ...array_values(
                                 array_filter($values, static function ($item) {
                                     return $item instanceof RdapResponseDataNamedInterface;
-                                })
-                            )
+                                }),
+                            ),
                         ),
                         RemarksDefinition::class => new RemarksDefinition(...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
-                            })
+                            }),
                         )),
                         NetworksDefinition::class => new NetworksDefinition(...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
-                            })
+                            }),
                         )),
                         NamedRecursiveObjectData::class => new NamedRecursiveObjectData(
                             ...array_values(
                                 array_filter($values, static function ($item) {
                                     return $item instanceof RdapResponseDataNamedInterface
                                         || $item instanceof RdapResponseDataStringableInterface;
-                                })
-                            )
+                                }),
+                            ),
                         ),
                         EventsCollection::class => new EventsCollection(...array_values(
                             array_filter($values, static function ($item) {
@@ -658,39 +661,39 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                                     || $item instanceof EventAction
                                     || $item instanceof EventDate
                                     || $item instanceof Links;
-                            })
+                            }),
                         )),
                         NoticesDefinition::class => new NoticesDefinition(...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
-                            })
+                            }),
                         )),
                         NameServersDefinition::class => new NameServersDefinition(...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
-                            })
+                            }),
                         )),
                         DomainDefinitionObjectClassName::class => new DomainDefinitionObjectClassName(
                             ...array_values(
                                 array_filter($values, static function ($item) {
                                     return $item instanceof RdapResponseDataNamedInterface;
-                                })
-                            )
+                                }),
+                            ),
                         ),
                         NameserverDefinitionObjectClassName::class => new NameserverDefinitionObjectClassName(
                             ...array_values(
                                 array_filter($values, static function ($item) {
                                     return $item instanceof RdapResponseDataNamedInterface;
-                                })
-                            )
+                                }),
+                            ),
                         ),
                         DsDataDefinition::class => new DsDataDefinition(
                             ...array_values(
                                 array_filter($values, static function ($item) {
                                     return $item instanceof RdapResponseDataNamedInterface;
-                                })
-                            )
-                        )
+                                }),
+                            ),
+                        ),
                     };
                 } catch (Throwable) {
                     print_r($values);
@@ -702,7 +705,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     $this->rdapConformanceData ??= new RdapCustomConformanceDataCollection();
                     $data = $this->rdapConformanceData->addFromData(
                         $keyName,
-                        $valueData
+                        $valueData,
                     );
                 } else {
                     $values = [];
@@ -727,8 +730,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 sprintf(
                     'Data "%s" only allowed in root object. Data tree is on depth "%d"',
                     $data->getName(),
-                    $depth + 1
-                )
+                    $depth + 1,
+                ),
             );
         }
         return $data;
@@ -739,7 +742,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getRdapConformance(): ?RdapConformance
     {
-        return $this->rdapConformance??null;
+        return $this->rdapConformance ?? null;
     }
 
     /**
@@ -755,7 +758,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getObjectClassName(): ?ObjectClassName
     {
-        return $this->objectClassName??null;
+        return $this->objectClassName ?? null;
     }
 
     /**
@@ -763,7 +766,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getErrorCode(): ?ErrorCode
     {
-        return $this->errorCode??null;
+        return $this->errorCode ?? null;
     }
 
     /**
@@ -771,7 +774,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getTitle(): ?Title
     {
-        return $this->title??null;
+        return $this->title ?? null;
     }
 
     /**
@@ -779,7 +782,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getStatus(): ?Status
     {
-        return $this->status??null;
+        return $this->status ?? null;
     }
 
     /**
@@ -787,7 +790,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getDescription(): ?Description
     {
-        return $this->description??null;
+        return $this->description ?? null;
     }
 
     /**
@@ -795,7 +798,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getLang(): ?Lang
     {
-        return $this->lang??null;
+        return $this->lang ?? null;
     }
 
     /**
@@ -803,7 +806,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getNotices(): ?Notices
     {
-        return $this->notices??null;
+        return $this->notices ?? null;
     }
 
     /**
@@ -811,7 +814,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getLinks(): ?Links
     {
-        return $this->links??null;
+        return $this->links ?? null;
     }
 
     /**
@@ -819,7 +822,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getHandle(): ?Handle
     {
-        return $this->handle??null;
+        return $this->handle ?? null;
     }
 
     /**
@@ -827,7 +830,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getEvents(): ?Events
     {
-        return $this->events??null;
+        return $this->events ?? null;
     }
 
     /**
@@ -835,7 +838,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getEntities(): ?Entities
     {
-        return $this->entities??null;
+        return $this->entities ?? null;
     }
 
     /**
@@ -843,7 +846,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getName(): ?Name
     {
-        return $this->name??null;
+        return $this->name ?? null;
     }
 
     /**
@@ -860,10 +863,10 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     public function getRelatedRequest(): ?RdapRequestInterface
     {
         if ($this->relatedRequest !== null) {
-            return $this->relatedRequest?:null;
+            return $this->relatedRequest ?: null;
         }
         $this->relatedRequest = false;
-        foreach (($this->getLinks()?->getLinks()??[]) as $link) {
+        foreach (($this->getLinks()?->getLinks() ?? []) as $link) {
             if ($link->getRel()?->getPlainData() !== 'related') {
                 continue;
             }
@@ -872,7 +875,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 continue;
             }
             $url = $link->getHref()?->getPlainData();
-            if ($url && ($this->relatedRequest = $this->createObjectRdapRequestURL($url)??false)) {
+            if ($url && ($this->relatedRequest = $this->createObjectRdapRequestURL($url) ?? false)) {
                 return $this->relatedRequest;
             }
         }
@@ -916,7 +919,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      * @param string $name
      * @return mixed
      */
-    public function __get(string $name) : mixed
+    public function __get(string $name): mixed
     {
         return property_exists($this, $name) ? $this->{$name} : null;
     }
@@ -935,7 +938,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $data[$value->getName()] = $value;
             }
         }
-        foreach (($this->getRdapConformanceData()??[]) as $key => $item) {
+        foreach (($this->getRdapConformanceData() ?? []) as $key => $item) {
             $data[$key] ??= $item;
         }
         return $data;
@@ -946,6 +949,6 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function __toString(): string
     {
-        return json_encode($this, JSON_UNESCAPED_SLASHES)?:'';
+        return json_encode($this, JSON_UNESCAPED_SLASHES) ?: '';
     }
 }

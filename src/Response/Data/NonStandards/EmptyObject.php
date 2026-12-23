@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\NonStandards;
@@ -18,14 +19,12 @@ class EmptyObject implements RdapResponseDataInterface
         $this->data = new stdClass();
     }
 
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
 
-    public function getName(): void
-    {
-    }
+    public function getName(): void {}
 
     public function getValues(): object
     {
@@ -37,7 +36,7 @@ class EmptyObject implements RdapResponseDataInterface
         return $this->getValues();
     }
 
-    public function getPlainData() : object
+    public function getPlainData(): object
     {
         return $this->getValues();
     }

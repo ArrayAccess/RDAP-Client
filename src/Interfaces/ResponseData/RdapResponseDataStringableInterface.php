@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
@@ -11,12 +12,12 @@ interface RdapResponseDataStringableInterface extends RdapResponseDataInterface,
      * Get values
      * @return string|Stringable|null
      */
-    public function getValues() : string|Stringable|null;
+    public function getValues(): string|Stringable|null;
 
     /**
      * Get string data
      *
      * @return string|null
      */
-    public function getStringData() : ?string;
+    public function getStringData(): ?string;
 }

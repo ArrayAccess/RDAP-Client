@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -15,11 +16,9 @@ abstract class AbstractIntegerData implements RdapResponseDataIntegerInterface, 
 
     public function __construct(
         protected int $values,
-    )
-    {
-    }
+    ) {}
 
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
@@ -39,7 +38,7 @@ abstract class AbstractIntegerData implements RdapResponseDataIntegerInterface, 
         return $this->getValues();
     }
 
-    public function getPlainData() : int
+    public function getPlainData(): int
     {
         return $this->getValues();
     }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -24,7 +25,7 @@ abstract class AbstractRdapResponseDataRecursiveNamed implements RdapResponseDat
     /**
      * @inheritDoc
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
@@ -48,7 +49,7 @@ abstract class AbstractRdapResponseDataRecursiveNamed implements RdapResponseDat
     /**
      * @return RdapResponseDataInterface
      */
-    public function jsonSerialize() : RdapResponseDataInterface
+    public function jsonSerialize(): RdapResponseDataInterface
     {
         return $this->getValues();
     }
@@ -56,7 +57,7 @@ abstract class AbstractRdapResponseDataRecursiveNamed implements RdapResponseDat
     /**
      * @inheritDoc
      */
-    public function getPlainData() : mixed
+    public function getPlainData(): mixed
     {
         return $this->getValues()->getPlainData();
     }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -9,7 +10,7 @@ use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecur
 class DsDataDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName
 {
     public function __construct(
-        RdapResponseDataNamedInterface ...$values
+        RdapResponseDataNamedInterface ...$values,
     ) {
         foreach ($values as $value) {
             $this->values[$value->getName()] = $value;

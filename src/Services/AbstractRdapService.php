@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Services;
@@ -10,6 +11,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+
 use function array_keys;
 use function array_merge;
 use function array_search;
@@ -94,14 +96,14 @@ abstract class AbstractRdapService implements RdapServiceInterface
         string $version,
         string $description,
         string|DateTimeInterface $publication,
-        array $services
+        array $services,
     ) {
         $this->setVersion($version);
         $this->setDescription($description);
         $this->setPublication(
             is_string($publication)
                 ? new DateTimeImmutable($publication)
-                : DateTimeImmutable::createFromInterface($publication)
+                : DateTimeImmutable::createFromInterface($publication),
         );
         $this->setServices($services);
     }
@@ -136,14 +138,14 @@ abstract class AbstractRdapService implements RdapServiceInterface
         $serviceArray = [];
         foreach ($services as $key => $service) {
             if (count($service) !== 2
-                || !is_array($service[0]??null)
-                || !is_array($service[1]??null)
+                || !is_array($service[0] ?? null)
+                || !is_array($service[1] ?? null)
             ) {
                 throw new InvalidServiceDefinitionException(
                     sprintf(
                         'Service definition is invalid in offset %s',
-                        $key
-                    )
+                        $key,
+                    ),
                 );
             }
 
@@ -154,8 +156,8 @@ abstract class AbstractRdapService implements RdapServiceInterface
                     throw new InvalidServiceDefinitionException(
                         sprintf(
                             'Service definition is invalid in offset %s',
-                            $key
-                        )
+                            $key,
+                        ),
                     );
                 }
             }
@@ -195,10 +197,10 @@ abstract class AbstractRdapService implements RdapServiceInterface
     /**
      * @inheritDoc
      */
-    public function throwInvalidTarget(string $target) : never
+    public function throwInvalidTarget(string $target): never
     {
         throw new InvalidServiceDefinitionException(
-            sprintf('Target %s is not valid', $target)
+            sprintf('Target %s is not valid', $target),
         );
     }
 
@@ -217,7 +219,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @param string $rdapURL
      * @return int|null
      */
-    protected function getOffset(string $rdapURL) : ?int
+    protected function getOffset(string $rdapURL): ?int
     {
         $offset = null;
         $trimmedRdap = rtrim($rdapURL, '/');
@@ -344,23 +346,23 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
-    public static function fromURL(string $url) : static
+    public static function fromURL(string $url): static
     {
         $fileCache = null;
         $isUseHttp = preg_match('~https?://~i', $url);
         if ($isUseHttp) {
             self::$tempDir ??= sys_get_temp_dir();
             if (is_dir(self::$tempDir) && is_writable(self::$tempDir)) {
-                $rdapDir = self::$tempDir .'/rdap-php';
+                $rdapDir = self::$tempDir . '/rdap-php';
                 if (!file_exists($rdapDir)) {
-                    set_error_handler(static function (int $code, string $message, string $file, int $line) : bool {
+                    set_error_handler(static function (int $code, string $message, string $file, int $line): bool {
                         error_clear_last();
                         return true;
                     });
                     mkdir($rdapDir, 0755, true);
                     restore_error_handler();
                 }
-                $fileCache = $rdapDir . '/rdap-'. md5($url).'.json';
+                $fileCache = $rdapDir . '/rdap-' . md5($url) . '.json';
                 if (is_file($fileCache)
                     && is_readable($fileCache)
                     && (filemtime($fileCache) + self::cacheExpirations()) > time()
@@ -370,17 +372,17 @@ abstract class AbstractRdapService implements RdapServiceInterface
                         ? json_decode($data, true)
                         : null;
                     if (is_array($data)
-                        && is_string($data['version']??null)
-                        && is_string($data['description']??null)
-                        && is_string($data['publication']??null)
-                        && is_array($data['services']??null)
+                        && is_string($data['version'] ?? null)
+                        && is_string($data['description'] ?? null)
+                        && is_string($data['publication'] ?? null)
+                        && is_array($data['services'] ?? null)
                     ) {
                         // @phpstan-ignore-next-line
                         return new static(
                             $data['version'],
                             $data['description'],
                             $data['publication'],
-                            $data['services']
+                            $data['services'],
                         );
                     }
                     $isWritable = is_writable($fileCache);
@@ -388,7 +390,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
                         unlink($fileCache);
                     }
                 }
-                $fileCache = ($isWritable??true) === true
+                $fileCache = ($isWritable ?? true) === true
                 && is_writable(dirname($fileCache)) ? $fileCache : null;
             }
         }
@@ -402,8 +404,8 @@ abstract class AbstractRdapService implements RdapServiceInterface
             $url,
             false,
             $isUseHttp ? stream_context_create(
-                RdapRequestInterface::DEFAULT_STREAM_CONTEXT
-            ) : null
+                RdapRequestInterface::DEFAULT_STREAM_CONTEXT,
+            ) : null,
         );
         restore_error_handler();
         if (!is_string($content)) {
@@ -411,8 +413,8 @@ abstract class AbstractRdapService implements RdapServiceInterface
                 sprintf(
                     'Could not fetch protocol service URL "%s": %s',
                     $url,
-                    $errorMessage ?? 'unknown error'
-                )
+                    $errorMessage ?? 'unknown error',
+                ),
             );
         }
 
@@ -433,17 +435,17 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
-    public static function fromJson(string $json, string $source = 'JSON') : static
+    public static function fromJson(string $json, string $source = 'JSON'): static
     {
         $data = json_decode($json, true);
         if (!is_array($data)
-            || !is_string($data['version']??null)
-            || !is_string($data['description']??null)
-            || !is_string($data['publication']??null)
-            || !is_array($data['services']??null)
+            || !is_string($data['version'] ?? null)
+            || !is_string($data['description'] ?? null)
+            || !is_string($data['publication'] ?? null)
+            || !is_array($data['services'] ?? null)
         ) {
             throw new InvalidServiceDefinitionException(
-                sprintf('Protocol service URL "%s" return invalid data', $source)
+                sprintf('Protocol service URL "%s" return invalid data', $source),
             );
         }
         // @phpstan-ignore-next-line
@@ -451,7 +453,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
             $data['version'],
             $data['description'],
             $data['publication'],
-            $data['services']
+            $data['services'],
         );
     }
 
@@ -459,7 +461,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
-    public static function fromFile(string $file) : static
+    public static function fromFile(string $file): static
     {
         if (!is_file($file)) {
             throw new FileNotFoundException($file);

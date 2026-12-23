@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient;
@@ -23,6 +24,7 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\SimpleCache\CacheInterface;
+
 use function explode;
 use function file_get_contents;
 use function idn_to_ascii;
@@ -91,14 +93,14 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     public function __construct(
         protected ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
-        protected ?CacheInterface $cache = null
+        protected ?CacheInterface $cache = null,
     ) {
         if ($requestFactory === null && $httpClient instanceof RequestFactoryInterface) {
             $requestFactory = $httpClient;
         }
         if ($httpClient !== null && $requestFactory === null) {
             throw new InvalidArgumentException(
-                'A PSR-17 request factory is required when using a PSR-18 HTTP client'
+                'A PSR-17 request factory is required when using a PSR-18 HTTP client',
             );
         }
         $this->requestFactory = $requestFactory;
@@ -107,7 +109,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @inheritDoc
      */
-    public function getHttpClient() : ?ClientInterface
+    public function getHttpClient(): ?ClientInterface
     {
         return $this->httpClient;
     }
@@ -117,7 +119,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
      *
      * @return RequestFactoryInterface|null
      */
-    public function getRequestFactory() : ?RequestFactoryInterface
+    public function getRequestFactory(): ?RequestFactoryInterface
     {
         return $this->requestFactory;
     }
@@ -125,7 +127,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @inheritDoc
      */
-    public function getCache() : ?CacheInterface
+    public function getCache(): ?CacheInterface
     {
         return $this->cache;
     }
@@ -133,7 +135,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @inheritDoc
      */
-    public function fetch(string $url) : string
+    public function fetch(string $url): string
     {
         if ($this->httpClient === null || $this->requestFactory === null) {
             return $this->fetchWithStream($url);
@@ -149,7 +151,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
             throw new RdapRemoteRequestException(
                 $e->getMessage(),
                 (int) $e->getCode(),
-                $e
+                $e,
             );
         }
 
@@ -157,7 +159,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
         if ($content === '') {
             throw new RdapRemoteRequestException(
                 sprintf('Could not get RDAP response from %s', $url),
-                $response->getStatusCode()
+                $response->getStatusCode(),
             );
         }
         return $content;
@@ -170,7 +172,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
      * @return string
      * @throws RdapRemoteRequestException
      */
-    protected function fetchWithStream(string $url) : string
+    protected function fetchWithStream(string $url): string
     {
         $errorCode = 0;
         $errorMessage = null;
@@ -179,18 +181,18 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
                 $errorCode = $code;
                 $errorMessage = $message;
                 return true;
-            }
+            },
         );
         $content = file_get_contents(
             $url,
             false,
-            stream_context_create(RdapRequestInterface::DEFAULT_STREAM_CONTEXT)
+            stream_context_create(RdapRequestInterface::DEFAULT_STREAM_CONTEXT),
         );
         restore_error_handler();
         if (!is_string($content) || $content === '') {
             throw new RdapRemoteRequestException(
                 $errorMessage ?? sprintf('Could not get RDAP response from %s', $url),
-                $errorCode
+                $errorCode,
             );
         }
         return $content;
@@ -202,7 +204,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
      * @param string $protocolType
      * @return bool
      */
-    public function hasProtocol(string $protocolType) : bool
+    public function hasProtocol(string $protocolType): bool
     {
         return isset($this->protocols[self::PROTOCOL_ALIASES[$protocolType] ?? $protocolType]);
     }
@@ -225,8 +227,8 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
         throw new InvalidServiceDefinitionException(
             sprintf(
                 'Service protocol "%s" is not supported',
-                $protocol::class
-            )
+                $protocol::class,
+            ),
         );
     }
 
@@ -237,7 +239,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
      * @return RdapProtocolInterface
      * @throws UnsupportedProtocolException if protocol is not supported
      */
-    public function getProtocol(string $protocolType) : RdapProtocolInterface
+    public function getProtocol(string $protocolType): RdapProtocolInterface
     {
         if (!isset($this->protocols[$protocolType])
             && isset($this->protocols[strtolower(trim($protocolType))])
@@ -293,7 +295,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
         if ($ip4 = CIDR::filterIp4($target)) {
             return [self::IPV4, $ip4];
         }
-        $target = idn_to_ascii($target)?:null;
+        $target = idn_to_ascii($target) ?: null;
         if (!$target) {
             return null;
         }
@@ -331,7 +333,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
         $target = trim($target);
         if ($target === '') {
             throw new EmptyArgumentException(
-                'Argument target could not be empty'
+                'Argument target could not be empty',
             );
         }
         if ($protocol === null) {
@@ -343,7 +345,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
 
         if (!$protocol) {
             throw new EmptyArgumentException(
-                'Protocol is empty & can not guess.'
+                'Protocol is empty & can not guess.',
             );
         }
 

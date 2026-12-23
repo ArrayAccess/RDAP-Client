@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
@@ -28,7 +29,7 @@ class VcardArray extends AbstractRdapResponseDataRecursiveArray
      * @inheritDoc
      * @return false
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }

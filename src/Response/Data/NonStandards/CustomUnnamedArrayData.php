@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\NonStandards;
@@ -19,7 +20,7 @@ class CustomUnnamedArrayData implements RdapResponseDataInterface
      * @inheritDoc
      * @return false
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
@@ -28,7 +29,7 @@ class CustomUnnamedArrayData implements RdapResponseDataInterface
      * @param CustomNamedData|CustomUnNamedData ...$data
      */
     public function __construct(
-        CustomNamedData|CustomUnNamedData...$data
+        CustomNamedData|CustomUnNamedData...$data,
     ) {
         $this->data = [];
         foreach ($data as $item) {
@@ -45,9 +46,7 @@ class CustomUnnamedArrayData implements RdapResponseDataInterface
      * @inheritDoc
      * @return void
      */
-    public function getName(): void
-    {
-    }
+    public function getName(): void {}
 
     /**
      * @return array<array-key, CustomNamedData|CustomUnNamedData>

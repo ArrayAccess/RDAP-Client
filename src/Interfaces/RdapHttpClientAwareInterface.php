@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces;
@@ -13,14 +14,14 @@ interface RdapHttpClientAwareInterface
      *
      * @return ClientInterface|null null when the built-in stream wrapper is used
      */
-    public function getHttpClient() : ?ClientInterface;
+    public function getHttpClient(): ?ClientInterface;
 
     /**
      * Get the PSR-16 cache used for the IANA bootstrap files
      *
      * @return CacheInterface|null null when the built-in temporary file cache is used
      */
-    public function getCache() : ?CacheInterface;
+    public function getCache(): ?CacheInterface;
 
     /**
      * Fetch the body of the given URL
@@ -32,5 +33,5 @@ interface RdapHttpClientAwareInterface
      * @return string
      * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException
      */
-    public function fetch(string $url) : string;
+    public function fetch(string $url): string;
 }

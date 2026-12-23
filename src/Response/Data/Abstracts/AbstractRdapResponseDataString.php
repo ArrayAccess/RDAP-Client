@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -8,6 +9,7 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterfac
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use Stringable;
+
 use function explode;
 use function ucfirst;
 
@@ -35,7 +37,7 @@ abstract class AbstractRdapResponseDataString implements
     /**
      * @inheritDoc
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
@@ -75,7 +77,7 @@ abstract class AbstractRdapResponseDataString implements
     /**
      * @return bool
      */
-    public function isNullable() : bool
+    public function isNullable(): bool
     {
         return $this->nullable;
     }
@@ -101,7 +103,7 @@ abstract class AbstractRdapResponseDataString implements
     /**
      * @return mixed
      */
-    public function getPlainData() : mixed
+    public function getPlainData(): mixed
     {
         return $this->values instanceof RdapResponseDataInterface
             ? $this->values->getPlainData()

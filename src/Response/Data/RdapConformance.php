@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
@@ -7,6 +8,7 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceIn
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveNamed;
 use ArrayAccess\RdapClient\Response\Data\Definitions\UnnamedRecursiveArrayEmptyNameData;
 use Stringable;
+
 use function str_starts_with;
 
 class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements RdapResponseDataConformanceInterface
@@ -25,7 +27,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
      * @inheritDoc
      * @return bool
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return true;
     }

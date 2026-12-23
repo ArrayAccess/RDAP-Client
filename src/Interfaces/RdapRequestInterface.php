@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces;
@@ -16,10 +17,10 @@ interface RdapRequestInterface
                 "Cache-Control: no-cache",
                 "Connection: close",
                 // use user agent
-                "User-Agent: Rdap-Client/" . Client::VERSION
+                "User-Agent: Rdap-Client/" . Client::VERSION,
             ],
             'timeout' => 15,
-            'ignore_errors' => true
+            'ignore_errors' => true,
         ],
     ];
 
@@ -35,14 +36,14 @@ interface RdapRequestInterface
      *
      * @return RdapProtocolInterface
      */
-    public function getProtocol() : RdapProtocolInterface;
+    public function getProtocol(): RdapProtocolInterface;
 
     /**
      * Get the target
      *
      * @return string
      */
-    public function getTarget() : string;
+    public function getTarget(): string;
 
     /**
      * Get RDAP Response
@@ -52,7 +53,7 @@ interface RdapRequestInterface
      * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException
      * @throws \ArrayAccess\RdapClient\Exceptions\RdapResponseException
      */
-    public function getResponse() : RdapResponseInterface;
+    public function getResponse(): RdapResponseInterface;
 
     /**
      * Close the RDAP request
@@ -60,7 +61,7 @@ interface RdapRequestInterface
      * @param string $url
      * @return static
      */
-    public function withRdapSearchURL(string $url) : static;
+    public function withRdapSearchURL(string $url): static;
 
     /**
      * Get the error code

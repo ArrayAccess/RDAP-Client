@@ -1,9 +1,11 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Services;
 
 use ArrayAccess\RdapClient\Util\CIDR;
+
 use function explode;
 use function is_array;
 use function is_numeric;
@@ -58,7 +60,7 @@ class Ipv6Service extends AbstractRdapService
     /**
      * @inheritDoc
      */
-    public function getRdapURL(string $target) : ?string
+    public function getRdapURL(string $target): ?string
     {
         $target = $this->normalize($target);
         if (!$target) {
@@ -72,8 +74,8 @@ class Ipv6Service extends AbstractRdapService
         // just take first character
         $start = $target[0];
         foreach ($this->services as $service) {
-            $urls = $service[1]??[];
-            $service0 = $service[0]??[];
+            $urls = $service[1] ?? [];
+            $service0 = $service[0] ?? [];
             $url = reset($urls);
             if (!$url || empty($service0)) {
                 continue;
@@ -82,7 +84,7 @@ class Ipv6Service extends AbstractRdapService
                 if (!str_starts_with($cidr, $start)) {
                     continue;
                 }
-                $this->cidrRanges[$cidr] ??= CIDR::ip6cidrToRange($cidr)?:false;
+                $this->cidrRanges[$cidr] ??= CIDR::ip6cidrToRange($cidr) ?: false;
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }

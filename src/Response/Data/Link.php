@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
 
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArray;
 use IteratorAggregate;
+
 use function array_filter;
 
 /**
@@ -90,62 +92,62 @@ class Link extends AbstractRdapResponseDataRecursiveArray implements IteratorAgg
      * Get the value
      * @return Value|null
      */
-    public function getValue() : ?Value
+    public function getValue(): ?Value
     {
-        return $this->values['value']??null;
+        return $this->values['value'] ?? null;
     }
 
     /**
      * Get the rel
      * @return Rel|null
      */
-    public function getRel() : ?Rel
+    public function getRel(): ?Rel
     {
-        return $this->values['rel']??null;
+        return $this->values['rel'] ?? null;
     }
 
     /**
      * Get the href
      * @return Href|null
      */
-    public function getHref() : ?Href
+    public function getHref(): ?Href
     {
-        return $this->values['href']??null;
+        return $this->values['href'] ?? null;
     }
 
     /**
      * Get the hreflang
      * @return HrefLang|null
      */
-    public function getHrefLang() : ?HrefLang
+    public function getHrefLang(): ?HrefLang
     {
-        return $this->values['hreflang']??null;
+        return $this->values['hreflang'] ?? null;
     }
 
     /**
      * Get the title
      * @return Title|null
      */
-    public function getTitle() : ?Title
+    public function getTitle(): ?Title
     {
-        return $this->values['title']??null;
+        return $this->values['title'] ?? null;
     }
 
     /**
      * Get the media
      * @return Media|null
      */
-    public function getMedia() : ?Media
+    public function getMedia(): ?Media
     {
-        return $this->values['media']??null;
+        return $this->values['media'] ?? null;
     }
 
     /**
      * Get the type
      * @return Type|null
      */
-    public function getType() : ?Type
+    public function getType(): ?Type
     {
-        return $this->values['type']??null;
+        return $this->values['type'] ?? null;
     }
 }

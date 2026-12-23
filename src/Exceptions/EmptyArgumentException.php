@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
@@ -11,7 +12,7 @@ class EmptyArgumentException extends InvalidArgumentException
     public function __construct(
         string $message = "",
         int $code = 0,
-        ?Throwable $previous = null
+        ?Throwable $previous = null,
     ) {
         if ($message === '') {
             $message = 'Argument could not be empty';

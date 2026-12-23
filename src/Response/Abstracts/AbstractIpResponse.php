@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Abstracts;
@@ -16,7 +17,7 @@ abstract class AbstractIpResponse extends AbstractResponse
      * Get IP version
      * @return "ipv4"|"ipv6"
      */
-    abstract public function getVersion() : string;
+    abstract public function getVersion(): string;
 
     /**
      * @inheritDoc

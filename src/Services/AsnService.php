@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Services;
@@ -19,7 +20,7 @@ class AsnService extends AbstractRdapService
     /**
      * @inheritDoc
      */
-    protected function normalizeSource(string $target) : string
+    protected function normalizeSource(string $target): string
     {
         if (str_contains($target, '.')) {
             $this->throwInvalidTarget($target);
@@ -35,8 +36,8 @@ class AsnService extends AbstractRdapService
         foreach ($explode as $item) {
             if (str_contains($item, '.')
                 || !is_numeric($item)
-                || ((int)$item) < 0
-                || ((int)$item) > self::MAX_INTEGER
+                || ((int) $item) < 0
+                || ((int) $item) > self::MAX_INTEGER
             ) {
                 $this->throwInvalidTarget($target);
             }
@@ -47,7 +48,7 @@ class AsnService extends AbstractRdapService
     /**
      * @inheritDoc
      */
-    public function normalize(string $target) : ?string
+    public function normalize(string $target): ?string
     {
         $target = trim($target);
         if ($target === '') {
@@ -74,7 +75,7 @@ class AsnService extends AbstractRdapService
             return null;
         }
         foreach ($this->services as $service) {
-            $urls = $service[1]??[];
+            $urls = $service[1] ?? [];
             $url = reset($urls);
             if (!$url) {
                 continue;

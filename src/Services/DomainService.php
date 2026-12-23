@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Services;
@@ -41,13 +42,13 @@ class DomainService extends AbstractRdapService
     /**
      * @inheritDoc
      */
-    public function normalize(string $target) : ?string
+    public function normalize(string $target): ?string
     {
         $target = strtolower(trim($target));
         if ($target === '') {
             return null;
         }
-        $target = idn_to_ascii($target)?:null;
+        $target = idn_to_ascii($target) ?: null;
         if (!$target) {
             return null;
         }
@@ -78,7 +79,7 @@ class DomainService extends AbstractRdapService
             return null;
         }
         foreach ($this->services as $service) {
-            $urls = $service[1]??[];
+            $urls = $service[1] ?? [];
             $url = reset($urls);
             if (!$url) {
                 continue;

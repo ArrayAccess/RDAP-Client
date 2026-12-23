@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response;
@@ -10,7 +11,7 @@ class NsResponse extends AbstractResponse
 {
     protected ?NsDefinition $definition = null;
 
-    public function getDefinition() : NsDefinition
+    public function getDefinition(): NsDefinition
     {
         return $this->definition ??= new NsDefinition($this);
     }

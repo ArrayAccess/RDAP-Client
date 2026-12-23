@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -14,11 +15,9 @@ abstract class AbstractBooleanData implements RdapResponseDataInterface
 
     public function __construct(
         protected bool $values,
-    )
-    {
-    }
+    ) {}
 
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }

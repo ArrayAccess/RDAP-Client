@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
@@ -9,6 +10,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Services\DomainService;
+
 use function sprintf;
 
 class DomainProtocol extends AbstractRdapProtocol
@@ -72,8 +74,8 @@ class DomainProtocol extends AbstractRdapProtocol
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
                     $request->getProtocol()::class,
-                    static::class
-                )
+                    static::class,
+                ),
             );
         }
 
