@@ -8,7 +8,7 @@ use ArrayAccess\RdapClient\Exceptions\MismatchDataBehaviorException;
 use function is_a;
 use function is_array;
 use function is_bool;
-use function is_integer;
+use function is_int;
 use function is_numeric;
 use function is_object;
 use function is_string;
@@ -71,7 +71,7 @@ trait AssertionTrait
 
     private function assertInteger(mixed $item, ?string $key = null): void
     {
-        if (!is_integer($item)) {
+        if (!is_int($item)) {
             throw new InvalidDataTypeException(
                 $key !== null ? sprintf(
                     'Key value of "%s" must be as an integer. Type of "%s" given.',
