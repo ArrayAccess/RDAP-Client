@@ -64,11 +64,13 @@ class Ipv6Service extends AbstractRdapService
         if (!$target) {
             return null;
         }
-        [$start] = explode(':', $target);
+        // a prefix is looked up by its whole range, an address by itself
+        $range = str_contains($target, '/') ? CIDR::ip6cidrToRange($target) : [$target, $target];
+        if (!$range) {
+            return null;
+        }
         // just take first character
-        // @previous: $start += ':';
-        // @patch
-        $start = $start[0];
+        $start = $target[0];
         foreach ($this->services as $service) {
             $urls = $service[1]??[];
             $service0 = $service[0]??[];
@@ -86,7 +88,8 @@ class Ipv6Service extends AbstractRdapService
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }
-                if (CIDR::inRange($target, $this->cidrRanges[$cidr][0], $this->cidrRanges[$cidr][1])) {
+                [$first, $last] = $this->cidrRanges[$cidr];
+                if (CIDR::inRange($range[0], $first, $last) && CIDR::inRange($range[1], $first, $last)) {
                     return $url;
                 }
             }
