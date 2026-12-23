@@ -1,7 +1,9 @@
 {
     "name": "arrayaccess/rdap-client",
     "description": "Registration Data Access Protocol (RDAP) Client For PHP",
-    "license": ["GPL-3.0-or-later"],
+    "license": [
+        "GPL-3.0-or-later"
+    ],
     "keywords": [
         "rdap",
         "whois",
@@ -27,7 +29,7 @@
         }
     ],
     "require": {
-        "php": ">= 8.1",
+        "php": "^8.4",
         "ext-intl": "*",
         "ext-json": "*",
         "psr/http-client": "^1.0",
@@ -35,18 +37,46 @@
         "psr/simple-cache": "^1.0 || ^2.0 || ^3.0"
     },
     "require-dev": {
-        "squizlabs/php_codesniffer": "^3.11.2",
-        "phpstan/phpstan": "^2.1.0",
-        "slevomat/coding-standard": "^8.15.0"
+        "php-parallel-lint/php-parallel-lint": "^1.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "rector/rector": "^2.9",
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "symplify/easy-coding-standard": "^13.3"
     },
     "config": {
-        "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true
-        }
+        "sort-packages": true
     },
     "autoload": {
         "psr-4": {
-            "ArrayAccess\\RdapClient\\" : "src/"
+            "ArrayAccess\\RdapClient\\": "src/"
         }
+    },
+    "scripts": {
+        "check": [
+            "@check:lint",
+            "@check:cs",
+            "@check:rector",
+            "@check:phpstan",
+            "@check:deps"
+        ],
+        "check:cs": "ecs check --clear-cache",
+        "check:deps": "composer-dependency-analyser",
+        "check:lint": "parallel-lint --no-progress src ecs.php rector.php",
+        "check:phpstan": "phpstan analyse --no-progress",
+        "check:rector": "rector process --dry-run --clear-cache",
+        "fix": [
+            "rector process --clear-cache",
+            "ecs check --fix --clear-cache"
+        ]
+    },
+    "scripts-descriptions": {
+        "check": "Runs every check",
+        "check:cs": "Checks the coding standard with ECS",
+        "check:deps": "Checks that every used dependency is required",
+        "check:lint": "Checks the syntax against the running PHP version",
+        "check:phpstan": "Runs the static analysis",
+        "check:rector": "Lists the changes Rector would make",
+        "fix": "Applies Rector, then ECS"
     }
 }

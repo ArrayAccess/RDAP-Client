@@ -1,11 +1,9 @@
+includes:
+  - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
 parameters:
-  tmpDir: .phpstan-tmp
   level: 8
-  ignoreErrors:
-  treatPhpDocTypesAsCertain: false
   paths:
     - src
-  fileExtensions:
-    - php
-  parallel:
-    maximumNumberOfProcesses: 1
+  tmpDir: .phpstan-tmp
+  treatPhpDocTypesAsCertain: false
