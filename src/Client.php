@@ -46,7 +46,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @var string Version
      */
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.1.0';
 
     /**
      * @var array<string, class-string<RdapProtocolInterface>>
