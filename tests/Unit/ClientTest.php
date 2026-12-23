@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ArrayAccess\RdapClient\Tests\Unit;
+
+use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
+use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
+use ArrayAccess\RdapClient\Protocols\AsnProtocol;
+use ArrayAccess\RdapClient\Protocols\DomainProtocol;
+use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
+use ArrayAccess\RdapClient\Protocols\IPv6Protocol;
+use ArrayAccess\RdapClient\Protocols\NsProtocol;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Client::class)]
+final class ClientTest extends TestCase
+{
+    /**
+     * @return iterable<string, array{string, ?array{string, string}}>
+     */
+    public static function targets(): iterable
+    {
+        yield 'IPv4' => ['193.0.6.139', ['ipv4', '193.0.6.139']];
+        yield 'surrounding spaces' => [' 193.0.6.139 ', ['ipv4', '193.0.6.139']];
+        yield 'IPv4 prefix' => ['194.167.0.0/16', ['ipv4', '194.167.0.0/16']];
+        yield 'IPv6' => ['2001:67c:2e8::1', ['ipv6', '2001:67c:2e8::1']];
+        yield 'IPv6 with leading zeros' => ['2001:067C:02E8::1', ['ipv6', '2001:67c:2e8::1']];
+        yield 'IPv6 prefix' => ['2001:67c:2e8::/48', ['ipv6', '2001:67c:2e8::/48']];
+        yield 'IPv4-mapped IPv6' => ['::ffff:1.2.3.4', ['ipv6', '::ffff:1.2.3.4']];
+        yield 'AS prefix' => ['AS3333', ['asn', '3333']];
+        yield 'lower-case AS prefix' => ['as3333', ['asn', '3333']];
+        yield 'ASN prefix' => ['ASN3333', ['asn', '3333']];
+        yield 'number' => ['3333', ['asn', '3333']];
+        yield 'zero' => ['0', null];
+        yield 'domain' => ['example.com', ['domain', 'example.com']];
+        yield 'upper-case domain' => ['EXAMPLE.COM', ['domain', 'example.com']];
+        yield 'internationalized domain' => ['café.fr', ['domain', 'xn--caf-dma.fr']];
+        yield 'nameserver' => ['ns1.example.com', ['ns', 'ns1.example.com']];
+        yield 'nameserver below a label' => ['a.ns.example.com', ['ns', 'a.ns.example.com']];
+        yield 'domain named ns' => ['ns.example', ['domain', 'ns.example']];
+        yield 'single label' => ['localhost', null];
+        yield 'empty label' => ['a..com', null];
+        yield 'empty' => ['', null];
+    }
+
+    /**
+     * @param ?array{string, string} $expected
+     */
+    #[DataProvider('targets')]
+    public function testGuessType(string $target, ?array $expected): void
+    {
+        self::assertSame($expected, new Client()->guessType($target));
+    }
+
+    /**
+     * @return iterable<string, array{string, class-string<RdapProtocolInterface>}>
+     */
+    public static function protocols(): iterable
+    {
+        yield 'ipv4' => ['ipv4', IPv4Protocol::class];
+        yield 'ipv6' => ['ipv6', IPv6Protocol::class];
+        yield 'asn' => ['asn', AsnProtocol::class];
+        yield 'domain' => ['domain', DomainProtocol::class];
+        yield 'ns' => ['ns', NsProtocol::class];
+        yield 'alias' => ['ipv46', IPv6Protocol::class];
+        yield 'upper case' => ['IPV4', IPv4Protocol::class];
+    }
+
+    /**
+     * @param class-string<RdapProtocolInterface> $expected
+     */
+    #[DataProvider('protocols')]
+    public function testGetProtocol(string $type, string $expected): void
+    {
+        $client = new Client();
+
+        self::assertTrue($client->hasProtocol(strtolower($type)));
+        self::assertInstanceOf($expected, $client->getProtocol($type));
+        self::assertSame($client->getProtocol($type), $client->getProtocol($type));
+    }
+
+    public function testGetProtocolFailsOnUnknownType(): void
+    {
+        $client = new Client();
+
+        self::assertFalse($client->hasProtocol('whois'));
+        $this->expectException(UnsupportedProtocolException::class);
+        $this->expectExceptionMessageIs('Protocol type "whois" is not supported.');
+
+        $client->getProtocol('whois');
+    }
+
+    public function testSetProtocolReplacesTheProtocolOfItsType(): void
+    {
+        $client = new Client();
+        $protocol = new IPv4Protocol($client);
+
+        $client->setProtocol($protocol);
+
+        self::assertSame($protocol, $client->getProtocol('ipv4'));
+    }
+
+    public function testSetProtocolFailsOnUnknownProtocol(): void
+    {
+        $protocol = self::createStub(RdapProtocolInterface::class);
+
+        $this->expectException(InvalidServiceDefinitionException::class);
+
+        new Client()->setProtocol($protocol);
+    }
+}
