@@ -24,3 +24,21 @@ done
 
 A refresh can change which registry serves a block: update the expected
 URLs in the tests along with the files.
+
+## RDAP responses
+
+Recorded on 2026-12-23 with `Accept: application/rdap+json`:
+
+| File | Source | Status |
+|---|---|---|
+| `rdap/ripe-ip-193.0.6.139.json` | <https://rdap.db.ripe.net/ip/193.0.6.139> | 200 |
+| `rdap/ripe-ip-2001-67c-2e8--48.json` | <https://rdap.db.ripe.net/ip/2001:67c:2e8::/48> | 200 |
+| `rdap/ripe-autnum-3333.json` | <https://rdap.db.ripe.net/autnum/3333> | 200 |
+| `rdap/ripe-autnum-2136-not-found.json` | <https://rdap.db.ripe.net/autnum/2136> | 404 |
+| `rdap/verisign-domain-example.com.json` | <https://rdap.verisign.com/com/v1/domain/example.com> | 200 |
+| `rdap/too-many-requests.json` | error body quoted in issue #2 | 429 |
+
+The RIPE NCC objects list RIPE NCC staff as technical contacts. Their
+names and handles are replaced with fictitious ones (`Example Person 1`,
+`EXAMPLE1-RIPE`…), the same in every file; nothing else is changed.
+The remaining contacts are those of the RIPE NCC as an organization.
