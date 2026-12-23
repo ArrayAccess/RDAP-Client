@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -7,6 +8,7 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use Stringable;
+
 use function is_array;
 
 abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterface
@@ -19,22 +21,16 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
     protected string $name;
 
     /**
-     * @var array<array-key, mixed>|string|Stringable $values
+     * @param array<array-key, mixed>|string|Stringable $values
      */
-    protected array|string|Stringable $values;
-
-    /**
-     * @param array<array-key, mixed>|string|Stringable $data
-     */
-    public function __construct(array|string|Stringable $data)
-    {
-        $this->values = $data;
-    }
+    public function __construct(
+        protected array|string|Stringable $values,
+    ) {}
 
     /**
      * @inheritDoc
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }
@@ -58,7 +54,7 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
     /**
      * @return array<array-key, mixed>|string|Stringable
      */
-    public function jsonSerialize() : array|string|Stringable
+    public function jsonSerialize(): array|string|Stringable
     {
         return $this->getValues();
     }
@@ -66,7 +62,7 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
     /**
      * @return array<array-key, mixed>|string|Stringable
      */
-    public function getPlainData() : array|string|Stringable
+    public function getPlainData(): array|string|Stringable
     {
         /** @noinspection DuplicatedCode */
         if (is_array($this->values)) {

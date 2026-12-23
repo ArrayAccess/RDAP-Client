@@ -1,9 +1,7 @@
-export-ignore composer.lock
-export-ignore composer.json
-export-ignore .gitignore
-export-ignore .gitattributes
-export-ignore .gitmodules
-export-ignore .git
-export-ignore phpcs.xml
-export-ignore phpcs.xml.dist
-export-ignore .phpstan-tmp
+/.github export-ignore
+/.gitattributes export-ignore
+/.git-blame-ignore-revs export-ignore
+/.gitignore export-ignore
+/ecs.php export-ignore
+/phpstan.neon export-ignore
+/rector.php export-ignore

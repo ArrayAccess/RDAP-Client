@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
@@ -17,7 +18,7 @@ interface RdapResponseDataConformanceDataInterface extends
     /**
      * @return array<array-key, mixed>
      */
-    public function getValues() : array;
+    public function getValues(): array;
 
     /**
      * Add a new value to the collection

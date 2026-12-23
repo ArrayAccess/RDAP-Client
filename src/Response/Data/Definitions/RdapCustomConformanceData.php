@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -8,12 +9,12 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterfac
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomNamedData;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomUnnamedArrayData;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomUnNamedData;
+
 use function is_array;
 use function is_iterable;
 
 class RdapCustomConformanceData implements RdapResponseDataNamedInterface
 {
-
     protected ?RdapResponseDataInterface $values = null;
 
     /**
@@ -22,7 +23,7 @@ class RdapCustomConformanceData implements RdapResponseDataNamedInterface
      */
     public function __construct(
         protected string $name,
-        mixed $data
+        mixed $data,
     ) {
         if (is_array($data) || is_iterable($data)) {
             $values = [];
@@ -80,7 +81,7 @@ class RdapCustomConformanceData implements RdapResponseDataNamedInterface
     /**
      * @inheritDoc
      */
-    public function getPlainData() : mixed
+    public function getPlainData(): mixed
     {
         return $this->getValues()?->getPlainData();
     }

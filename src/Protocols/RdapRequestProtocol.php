@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
@@ -10,6 +11,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use RuntimeException;
+
 use function array_pop;
 use function explode;
 use function file_get_contents;
@@ -101,7 +103,7 @@ class RdapRequestProtocol implements RdapRequestInterface
     /**
      * @inheritDoc
      */
-    public function withRdapSearchURL(string $url) : static
+    public function withRdapSearchURL(string $url): static
     {
         $obj = clone $this;
         $obj->errorCode = 0;
@@ -124,13 +126,13 @@ class RdapRequestProtocol implements RdapRequestInterface
         $path = array_pop($targetUrl);
         if (!$path) {
             throw new RuntimeException(
-                'Could not get RDAP search path from URL'
+                'Could not get RDAP search path from URL',
             );
         }
         $searchPath = rtrim($this->getProtocol()->getSearchPath(), '/');
         if (!str_ends_with($searchPath, $path)) {
             throw new MismatchProtocolBehaviorException(
-                'Target RDAP search path is mismatch'
+                'Target RDAP search path is mismatch',
             );
         }
 
@@ -150,13 +152,13 @@ class RdapRequestProtocol implements RdapRequestInterface
         $this->rdapSearchURL ??= $this->getProtocol()->getFindURL($this->getTarget());
         if (!$this->rdapSearchURL) {
             throw new RuntimeException(
-                sprintf('Could not get Rdap URL for %s', $this->getTarget())
+                sprintf('Could not get Rdap URL for %s', $this->getTarget()),
             );
         }
         if ($this->errorCode !== 0 || $this->errorMessage) {
             throw new RdapRemoteRequestException(
-                $this->errorMessage??'',
-                $this->errorCode
+                $this->errorMessage ?? '',
+                $this->errorCode,
             );
         }
         $client = $this->getProtocol()->getClient();
@@ -170,7 +172,7 @@ class RdapRequestProtocol implements RdapRequestInterface
             }
             return $this->response = $this->protocol->createResponse($content, $this);
         }
-        set_error_handler(function (int $code, string $message, string $file, int $line) : bool {
+        set_error_handler(function (int $code, string $message, string $file, int $line): bool {
             $this->errorCode = $code;
             $this->errorMessage = $message;
             return true;
@@ -180,14 +182,14 @@ class RdapRequestProtocol implements RdapRequestInterface
             $this->rdapSearchURL,
             false,
             stream_context_create(
-                $context
-            )
+                $context,
+            ),
         );
         restore_error_handler();
         if (!$content) {
             throw new RdapRemoteRequestException(
-                $this->errorMessage??'Could not get RDAP response',
-                $this->errorCode
+                $this->errorMessage ?? 'Could not get RDAP response',
+                $this->errorCode,
             );
         }
 

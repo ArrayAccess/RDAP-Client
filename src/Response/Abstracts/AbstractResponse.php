@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Abstracts;
@@ -10,7 +11,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
-use function get_class;
+
 use function is_array;
 use function json_decode;
 use function sprintf;
@@ -48,15 +49,15 @@ abstract class AbstractResponse implements RdapResponseInterface
     public function __construct(
         string $responseJson,
         RdapRequestInterface $request,
-        RdapProtocolInterface $protocol
+        RdapProtocolInterface $protocol,
     ) {
         if ($request->getProtocol() !== $protocol) {
             throw new MismatchProtocolBehaviorException(
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
-                    get_class($request->getProtocol()),
-                    $protocol::class
-                )
+                    $request->getProtocol()::class,
+                    $protocol::class,
+                ),
             );
         }
 
@@ -86,13 +87,13 @@ abstract class AbstractResponse implements RdapResponseInterface
     {
         $decoded = json_decode($responseJson, true);
 
-        if (!is_array($decoded) ||
-            (!isset($decoded['objectClassName']) &&
-                !isset($decoded['rdapConformance']) &&
-                !isset($decoded['errorCode']))
+        if (!is_array($decoded)
+            || (!isset($decoded['objectClassName'])
+                && !isset($decoded['rdapConformance'])
+                && !isset($decoded['errorCode']))
         ) {
             throw new InvalidDataTypeException(
-                'Response is not valid json content'
+                'Response is not valid json content',
             );
         }
 
@@ -141,7 +142,7 @@ abstract class AbstractResponse implements RdapResponseInterface
      * @inheritDoc
      * @return array<array-key, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         return $this->responseArray;
     }

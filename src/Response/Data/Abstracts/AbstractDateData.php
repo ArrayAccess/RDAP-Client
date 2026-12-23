@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -42,7 +43,7 @@ abstract class AbstractDateData implements RdapResponseDataStringableInterface
      * @inheritDoc
      * @return bool
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }

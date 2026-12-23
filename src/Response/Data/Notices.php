@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
 
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArray;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NoticesDefinition;
+
 use function array_values;
 
 class Notices extends AbstractRdapResponseDataRecursiveArray
@@ -16,7 +18,7 @@ class Notices extends AbstractRdapResponseDataRecursiveArray
         $this->values = array_values($data);
     }
 
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return true;
     }

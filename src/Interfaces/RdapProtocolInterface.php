@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces;
@@ -30,13 +31,13 @@ interface RdapProtocolInterface
      *
      * @return string
      */
-    public function getName() : string;
+    public function getName(): string;
 
     /**
      * Get the service
      * @return RdapServiceInterface
      */
-    public function getService() : RdapServiceInterface;
+    public function getService(): RdapServiceInterface;
 
     /**
      * Find the URL for the given target
@@ -44,7 +45,7 @@ interface RdapProtocolInterface
      * @param string $target
      * @return ?string
      */
-    public function getFindURL(string $target) : ?string;
+    public function getFindURL(string $target): ?string;
 
     /**
      * Find the RDAP request for the given target
@@ -52,14 +53,14 @@ interface RdapProtocolInterface
      * @param string $target
      * @return ?RdapRequestInterface
      */
-    public function find(string $target) : ?RdapRequestInterface;
+    public function find(string $target): ?RdapRequestInterface;
 
     /**
      * Get the search path
      *
      * @return string
      */
-    public function getSearchPath() : string;
+    public function getSearchPath(): string;
 
     /**
      * Create the RDAP response
@@ -70,6 +71,6 @@ interface RdapProtocolInterface
      */
     public function createResponse(
         string $response,
-        RdapRequestInterface $request
-    ) : RdapResponseInterface;
+        RdapRequestInterface $request,
+    ): RdapResponseInterface;
 }

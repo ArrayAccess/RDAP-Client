@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Util;
@@ -14,7 +15,6 @@ use function ip2long;
 use function is_numeric;
 use function long2ip;
 use function min;
-use function pow;
 use function preg_match;
 use function str_contains;
 use function str_split;
@@ -30,7 +30,7 @@ class CIDR
      * @param string $ip ip address
      * @return string|null normalized ip address
      */
-    public static function normalizeIp6(string $ip) :?string
+    public static function normalizeIp6(string $ip): ?string
     {
         if (!str_contains($ip, ':')) {
             return null;
@@ -106,7 +106,7 @@ class CIDR
             return null;
         }
         $first = long2ip(($ipLong) & ((-1 << (32 - $range))));
-        $last  = long2ip(($ipLong) + pow(2, (32 - $range)) - 1);
+        $last  = long2ip(($ipLong) + 2 ** (32 - $range) - 1);
         if (!$first || !$last) {
             return null;
         }
@@ -119,7 +119,7 @@ class CIDR
      * @param string $cidr
      * @return ?array{0:string, 1:string}
      */
-    public static function ip6cidrToRange(string $cidr) : ?array
+    public static function ip6cidrToRange(string $cidr): ?array
     {
         if (count(($cidr = explode('/', trim($cidr)))) !== 2) {
             return null;
@@ -152,7 +152,7 @@ class CIDR
             // Convert it to an integer
             $originalVal = hexdec($orig);
             // OR it with (2^flexBits)-1, with flexBits limited to 4 at a time
-            $newVal = $originalVal | (pow(2, min(4, $flexBits)) - 1);
+            $newVal = $originalVal | (2 ** min(4, $flexBits) - 1);
             // Convert it back to a hexadecimal character
             $new = dechex($newVal);
             // And put that character back in the string
@@ -172,7 +172,7 @@ class CIDR
      * @param string $cidr
      * @return ?array{0:string, 1:string}
      */
-    public static function cidrToRange(string $cidr) : ?array
+    public static function cidrToRange(string $cidr): ?array
     {
         return str_contains($cidr, ':')
             ? self::ip6CidrToRange($cidr)
@@ -210,7 +210,7 @@ class CIDR
             return null;
         }
         $bin = inet_pton($ip);
-        return $bin !== false ? (inet_ntop($bin)?:null) : null;
+        return $bin !== false ? (inet_ntop($bin) ?: null) : null;
     }
 
     /**
@@ -226,7 +226,7 @@ class CIDR
             return null;
         }
         $bin = ip2long($ip);
-        return $bin !== false ? (long2ip($bin)?:null) : null;
+        return $bin !== false ? (long2ip($bin) ?: null) : null;
     }
 
     /**
@@ -237,7 +237,7 @@ class CIDR
      */
     public static function filter(string $ip): ?string
     {
-        return self::filterIp6($ip)??self::filterIp4($ip);
+        return self::filterIp6($ip) ?? self::filterIp4($ip);
     }
 
     /**

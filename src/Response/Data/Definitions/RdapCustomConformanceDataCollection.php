@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -13,7 +14,6 @@ use Traversable;
  */
 class RdapCustomConformanceDataCollection implements RdapResponseDataConformanceDataInterface
 {
-
     /**
      * @var array<string, RdapCustomConformanceData> $values The values of the data
      */
@@ -23,7 +23,7 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
      * @param RdapCustomConformanceData ...$data
      */
     public function __construct(
-        RdapCustomConformanceData ...$data
+        RdapCustomConformanceData ...$data,
     ) {
         $this->values = [];
         foreach ($data as $item) {
@@ -40,8 +40,8 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
      */
     public static function createCustomConformanceData(
         string $name,
-        mixed $data
-    ) : RdapCustomConformanceData {
+        mixed $data,
+    ): RdapCustomConformanceData {
         return new RdapCustomConformanceData($name, $data);
     }
 
@@ -89,7 +89,7 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
     /**
      * @return array<string, RdapCustomConformanceData>
      */
-    public function getValues() : array
+    public function getValues(): array
     {
         return $this->values;
     }
@@ -105,9 +105,7 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
     /**
      * @return void
      */
-    public function getName(): void
-    {
-    }
+    public function getName(): void {}
 
     /**
      * @return array<string, mixed>

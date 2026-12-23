@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
@@ -27,14 +28,12 @@ abstract class AbstractRdapResponseDataRecursiveArrayEmptyName implements
     /**
      * @inheritDoc
      */
-    final public function getName(): void
-    {
-    }
+    final public function getName(): void {}
 
     /**
      * @inheritDoc
      */
-    public function rootOnly() : bool
+    public function rootOnly(): bool
     {
         return false;
     }

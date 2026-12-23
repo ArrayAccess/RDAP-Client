@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
 
 use InvalidArgumentException;
 use Throwable;
+
 use function sprintf;
 
 class UnsupportedProtocolException extends InvalidArgumentException
@@ -13,7 +15,7 @@ class UnsupportedProtocolException extends InvalidArgumentException
         protected string $protocolType,
         string $message = "",
         int $code = 0,
-        ?Throwable $previous = null
+        ?Throwable $previous = null,
     ) {
         if ($message === '') {
             $message = sprintf('Protocol type "%s" is not supported.', $this->getProtocolType());

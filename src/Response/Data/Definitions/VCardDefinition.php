@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
@@ -26,7 +27,7 @@ class VCardDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName im
         'type',
         'label',
         'identifier',
-        null
+        null,
     ];
 
     /**
@@ -41,7 +42,7 @@ class VCardDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName im
         NamedRecursiveObjectData|EmptyObject $attribute,
         string|Stringable $typeValue,
         string|Stringable|array $value,
-        string|Stringable|array ...$values
+        string|Stringable|array ...$values,
     ) {
         $this->values = [(string) $name];
         $this->values[] = $attribute;

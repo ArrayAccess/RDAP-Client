@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
@@ -17,7 +18,7 @@ class SecureDNS extends AbstractRdapResponseDataRecursiveArray
      */
     protected array $allowedKeys = [
         'delegationSigned',
-        'ZoneSigned'
+        'ZoneSigned',
     ];
 
     /**
@@ -25,7 +26,7 @@ class SecureDNS extends AbstractRdapResponseDataRecursiveArray
      * @param ZoneSigned|DelegationSigned|DsData ...$signed
      */
     public function __construct(
-        ZoneSigned|DelegationSigned|DsData...$signed
+        ZoneSigned|DelegationSigned|DsData...$signed,
     ) {
         $this->values = [];
         foreach ($signed as $sign) {

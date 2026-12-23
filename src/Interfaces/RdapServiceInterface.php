@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Interfaces;
@@ -15,7 +16,7 @@ interface RdapServiceInterface
      * @param string $target
      * @return never
      */
-    public function throwInvalidTarget(string $target) : never;
+    public function throwInvalidTarget(string $target): never;
 
     /**
      * Set the name
@@ -29,21 +30,21 @@ interface RdapServiceInterface
      *
      * @return string
      */
-    public function getVersion() : string;
+    public function getVersion(): string;
 
     /**
      * Set description
      *
      * @param string $description
      */
-    public function setDescription(string $description) : void;
+    public function setDescription(string $description): void;
 
     /**
      * Get the description
      *
      * @return string
      */
-    public function getDescription() : string;
+    public function getDescription(): string;
 
     /**
      * Set the publication date
@@ -57,7 +58,7 @@ interface RdapServiceInterface
      *
      * @return DateTimeInterface
      */
-    public function getPublication() : DateTimeInterface;
+    public function getPublication(): DateTimeInterface;
 
     /**
      * Create a new instance from the given URL
@@ -65,7 +66,7 @@ interface RdapServiceInterface
      * @param string $url
      * @return static
      */
-    public static function fromURL(string $url) : static;
+    public static function fromURL(string $url): static;
 
     /**
      * Create a new instance from the given file
@@ -73,7 +74,7 @@ interface RdapServiceInterface
      * @param string $file
      * @return static
      */
-    public static function fromFile(string $file) : static;
+    public static function fromFile(string $file): static;
 
     /**
      * Get the services
@@ -111,7 +112,7 @@ interface RdapServiceInterface
      * @param string $target
      * @return string|null
      */
-    public function getRdapURL(string $target) : ?string;
+    public function getRdapURL(string $target): ?string;
 
     /**
      * Normalize the given target
@@ -119,5 +120,5 @@ interface RdapServiceInterface
      * @param string $target
      * @return string|null
      */
-    public function normalize(string $target) : ?string;
+    public function normalize(string $target): ?string;
 }

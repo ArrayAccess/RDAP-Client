@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
@@ -9,7 +10,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\NsResponse;
 use ArrayAccess\RdapClient\Services\NsService;
-use function get_class;
+
 use function sprintf;
 
 class NsProtocol extends AbstractRdapProtocol
@@ -70,9 +71,9 @@ class NsProtocol extends AbstractRdapProtocol
             throw new MismatchProtocolBehaviorException(
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
-                    get_class($request->getProtocol()),
-                    $this::class
-                )
+                    $request->getProtocol()::class,
+                    static::class,
+                ),
             );
         }
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
@@ -9,7 +10,7 @@ class DelegationSigned extends AbstractBooleanData
 {
     protected string $name = 'delegationSigned';
 
-    public function isSigned() : bool
+    public function isSigned(): bool
     {
         return $this->values;
     }

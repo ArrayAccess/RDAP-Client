@@ -4,7 +4,7 @@ RDAP Client For PHP (Formerly Whois via http protocol)
 
 ## Requirements
 
-- php `8.1` or later
+- php `8.4` or later
 - `ext-json`
 - `ext-intl`
 

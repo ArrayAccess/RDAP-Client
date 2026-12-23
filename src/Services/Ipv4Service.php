@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Services;
 
 use ArrayAccess\RdapClient\Util\CIDR;
 use DateTimeInterface;
+
 use function array_merge;
 use function explode;
 use function is_array;
@@ -36,7 +38,7 @@ class Ipv4Service extends AbstractRdapService
         string $description,
         DateTimeInterface|string $publication,
         array $services,
-        bool $addRecoveredIpv4 = false
+        bool $addRecoveredIpv4 = false,
     ) {
         parent::__construct($version, $description, $publication, $services);
         if (true === $addRecoveredIpv4) {
@@ -90,7 +92,7 @@ class Ipv4Service extends AbstractRdapService
     /**
      * @inheritDoc
      */
-    public function getRdapURL(string $target) : ?string
+    public function getRdapURL(string $target): ?string
     {
         $target = $this->normalize($target);
         if (!$target) {
@@ -100,7 +102,7 @@ class Ipv4Service extends AbstractRdapService
         $start .= '.';
         $second = "$start$second.";
         foreach ($this->services as $service) {
-            $urls = $service[1]??[];
+            $urls = $service[1] ?? [];
             $url = reset($urls);
             if (!$url) {
                 continue;
@@ -115,9 +117,7 @@ class Ipv4Service extends AbstractRdapService
                 if (!str_starts_with($cidr, $second)) {
                     continue;
                 }
-                if (!isset($this->cidrRanges[$cidr])) {
-                    $this->cidrRanges[$cidr] = CIDR::cidrToRange($cidr)?:false;
-                }
+                $this->cidrRanges[$cidr] ??= CIDR::cidrToRange($cidr) ?: false;
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }
@@ -139,7 +139,7 @@ class Ipv4Service extends AbstractRdapService
         }
         if (!preg_match(
             '~^(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])(?:\.(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])){3}$~x',
-            $target
+            $target,
         )) {
             return null;
         }

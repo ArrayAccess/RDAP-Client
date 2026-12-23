@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
@@ -11,6 +12,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use ArrayAccess\RdapClient\Services\AbstractRdapService;
+
 use function explode;
 use function is_string;
 use function md5;
@@ -32,9 +34,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     /**
      * @inheritDoc
      */
-    public function __construct(protected RdapClientInterface $client)
-    {
-    }
+    public function __construct(protected RdapClientInterface $client) {}
 
     /**
      * @inheritDoc
@@ -111,7 +111,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
         $url = $this->getService()->getRdapURL($normalize);
         if (!$url) {
             throw new RdapServerNotFoundException(
-                sprintf('Could not get Rdap URL for %s', $target)
+                sprintf('Could not get Rdap URL for %s', $target),
             );
         }
 
