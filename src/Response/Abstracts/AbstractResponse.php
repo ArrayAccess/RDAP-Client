@@ -10,7 +10,6 @@ use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
-use function get_class;
 use function is_array;
 use function json_decode;
 use function sprintf;
@@ -54,7 +53,7 @@ abstract class AbstractResponse implements RdapResponseInterface
             throw new MismatchProtocolBehaviorException(
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
-                    get_class($request->getProtocol()),
+                    $request->getProtocol()::class,
                     $protocol::class
                 )
             );

@@ -51,7 +51,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @var array<string, class-string<RdapProtocolInterface>>
      */
-    final public const PROTOCOLS = [
+    final public const array PROTOCOLS = [
         self::IPV4 => IPv4Protocol::class,
         self::IPV6 => IPv6Protocol::class,
         self::ASN => AsnProtocol::class,
@@ -67,7 +67,7 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     /**
      * @var array<string, string> Protocol type aliases, kept for backwards compatibility
      */
-    private const PROTOCOL_ALIASES = [
+    private const array PROTOCOL_ALIASES = [
         'ipv46' => self::IPV6,
     ];
 

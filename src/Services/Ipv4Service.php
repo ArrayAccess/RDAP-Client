@@ -115,9 +115,7 @@ class Ipv4Service extends AbstractRdapService
                 if (!str_starts_with($cidr, $second)) {
                     continue;
                 }
-                if (!isset($this->cidrRanges[$cidr])) {
-                    $this->cidrRanges[$cidr] = CIDR::cidrToRange($cidr)?:false;
-                }
+                $this->cidrRanges[$cidr] ??= CIDR::cidrToRange($cidr)?:false;
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }

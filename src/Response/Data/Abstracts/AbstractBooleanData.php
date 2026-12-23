@@ -12,11 +12,10 @@ abstract class AbstractBooleanData implements RdapResponseDataInterface
 
     protected string $name;
 
-    protected bool $values;
-
-    public function __construct(bool $data)
+    public function __construct(
+        protected bool $values,
+    )
     {
-        $this->values = $data;
     }
 
     public function rootOnly() : bool

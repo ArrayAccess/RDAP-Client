@@ -9,7 +9,6 @@ use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
 use ArrayAccess\RdapClient\Services\Ipv4Service;
-use function get_class;
 use function sprintf;
 
 class IPv4Protocol extends AbstractIPProtocol
@@ -65,8 +64,8 @@ class IPv4Protocol extends AbstractIPProtocol
             throw new MismatchProtocolBehaviorException(
                 sprintf(
                     'Protocol object "%s" from request is mismatch with protocol object "%s"',
-                    get_class($request->getProtocol()),
-                    $this::class
+                    $request->getProtocol()::class,
+                    static::class
                 )
             );
         }

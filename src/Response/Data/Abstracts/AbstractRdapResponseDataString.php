@@ -25,7 +25,7 @@ abstract class AbstractRdapResponseDataString implements
     /**
      * @var string|Stringable|null $values The values of the class
      */
-    protected string|Stringable|null $values;
+    protected string|Stringable|null $values = null;
 
     /**
      * @var bool $nullable The nullable of the class
@@ -46,7 +46,7 @@ abstract class AbstractRdapResponseDataString implements
     public function getName(): string
     {
         if (!isset($this->name)) {
-            $className = explode('\\', $this::class);
+            $className = explode('\\', static::class);
             $this->name = ucfirst(end($className));
         }
         return $this->name;

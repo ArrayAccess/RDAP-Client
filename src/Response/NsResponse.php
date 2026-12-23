@@ -8,7 +8,7 @@ use ArrayAccess\RdapClient\Response\Definitions\NsDefinition;
 
 class NsResponse extends AbstractResponse
 {
-    protected ?NsDefinition $definition;
+    protected ?NsDefinition $definition = null;
 
     public function getDefinition() : NsDefinition
     {

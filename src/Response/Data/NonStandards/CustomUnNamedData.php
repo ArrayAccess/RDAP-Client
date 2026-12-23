@@ -12,11 +12,6 @@ class CustomUnNamedData implements RdapResponseDataInterface
     use AllowedKeyDataTraits;
 
     /**
-     * @var mixed $values
-     */
-    protected mixed $values;
-
-    /**
      * @inheritDoc
      * @return false
      */
@@ -26,11 +21,12 @@ class CustomUnNamedData implements RdapResponseDataInterface
     }
 
     /**
-     * @param mixed $data
+     * @param mixed $values
      */
-    public function __construct(mixed $data)
+    public function __construct(
+        protected mixed $values,
+    )
     {
-        $this->values = $data;
     }
 
     /**

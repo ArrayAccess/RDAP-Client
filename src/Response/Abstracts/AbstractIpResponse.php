@@ -10,7 +10,7 @@ abstract class AbstractIpResponse extends AbstractResponse
     /**
      * @var IpDefinition|null $definition definition of IP
      */
-    protected ?IpDefinition $definition;
+    protected ?IpDefinition $definition = null;
 
     /**
      * Get IP version

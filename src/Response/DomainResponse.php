@@ -8,7 +8,7 @@ use ArrayAccess\RdapClient\Response\Definitions\DomainDefinition;
 
 class DomainResponse extends AbstractResponse
 {
-    protected ?DomainDefinition $definition;
+    protected ?DomainDefinition $definition = null;
 
     public function getDefinition(): DomainDefinition
     {

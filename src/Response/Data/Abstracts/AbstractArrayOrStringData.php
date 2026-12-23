@@ -19,16 +19,12 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
     protected string $name;
 
     /**
-     * @var array<array-key, mixed>|string|Stringable $values
+     * @param array<array-key, mixed>|string|Stringable $values
      */
-    protected array|string|Stringable $values;
-
-    /**
-     * @param array<array-key, mixed>|string|Stringable $data
-     */
-    public function __construct(array|string|Stringable $data)
+    public function __construct(
+        protected array|string|Stringable $values,
+    )
     {
-        $this->values = $data;
     }
 
     /**

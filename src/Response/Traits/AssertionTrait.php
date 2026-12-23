@@ -5,7 +5,6 @@ namespace ArrayAccess\RdapClient\Response\Traits;
 
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Exceptions\MismatchDataBehaviorException;
-use function gettype;
 use function is_a;
 use function is_array;
 use function is_bool;
@@ -19,7 +18,7 @@ trait AssertionTrait
 {
     private function determineAssertionType(mixed $item) : string
     {
-        return is_object($item) ? $item::class : gettype($item);
+        return get_debug_type($item);
     }
 
     private function assertArray(mixed $item, ?string $key = null): void

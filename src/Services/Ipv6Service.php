@@ -82,9 +82,7 @@ class Ipv6Service extends AbstractRdapService
                 if (!str_starts_with($cidr, $start)) {
                     continue;
                 }
-                if (!isset($this->cidrRanges[$cidr])) {
-                    $this->cidrRanges[$cidr] = CIDR::ip6cidrToRange($cidr)?:false;
-                }
+                $this->cidrRanges[$cidr] ??= CIDR::ip6cidrToRange($cidr)?:false;
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }

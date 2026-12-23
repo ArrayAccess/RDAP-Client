@@ -936,9 +936,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             }
         }
         foreach (($this->getRdapConformanceData()??[]) as $key => $item) {
-            if (!isset($data[$key])) {
-                $data[$key] = $item;
-            }
+            $data[$key] ??= $item;
         }
         return $data;
     }

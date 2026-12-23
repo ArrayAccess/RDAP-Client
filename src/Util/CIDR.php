@@ -14,7 +14,6 @@ use function ip2long;
 use function is_numeric;
 use function long2ip;
 use function min;
-use function pow;
 use function preg_match;
 use function str_contains;
 use function str_split;
@@ -106,7 +105,7 @@ class CIDR
             return null;
         }
         $first = long2ip(($ipLong) & ((-1 << (32 - $range))));
-        $last  = long2ip(($ipLong) + pow(2, (32 - $range)) - 1);
+        $last  = long2ip(($ipLong) + 2 ** (32 - $range) - 1);
         if (!$first || !$last) {
             return null;
         }
@@ -152,7 +151,7 @@ class CIDR
             // Convert it to an integer
             $originalVal = hexdec($orig);
             // OR it with (2^flexBits)-1, with flexBits limited to 4 at a time
-            $newVal = $originalVal | (pow(2, min(4, $flexBits)) - 1);
+            $newVal = $originalVal | (2 ** min(4, $flexBits) - 1);
             // Convert it back to a hexadecimal character
             $new = dechex($newVal);
             // And put that character back in the string

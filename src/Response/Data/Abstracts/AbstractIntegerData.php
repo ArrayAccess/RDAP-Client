@@ -13,11 +13,10 @@ abstract class AbstractIntegerData implements RdapResponseDataIntegerInterface, 
 
     protected string $name;
 
-    protected int $values;
-
-    public function __construct(int $data)
+    public function __construct(
+        protected int $values,
+    )
     {
-        $this->values = $data;
     }
 
     public function rootOnly() : bool

@@ -20,17 +20,6 @@ use function is_string;
 class RdapResponseException extends RuntimeException
 {
     /**
-     * Full decoded payload returned by the server.
-     *
-     * Keeping the entire array allows callers to inspect additional
-     * properties without having to parse/reconstruct them from the message
-     * or code.
-     *
-     * @var array<string, mixed>
-     */
-    private array $response;
-
-    /**
      * Construct from a previously prepared message.
      *
      * Use the named factory if possible.
@@ -43,11 +32,17 @@ class RdapResponseException extends RuntimeException
     public function __construct(
         string $message = "",
         int $code = 0,
-        array $response = [],
+        /**
+         * Full decoded payload returned by the server.
+         *
+         * Keeping the entire array allows callers to inspect additional
+         * properties without having to parse/reconstruct them from the message
+         * or code.
+         */
+        private readonly array $response = [],
         ?\Throwable $previous = null
     ) {
         parent::__construct($message, $code, $previous);
-        $this->response = $response;
     }
 
     /**
