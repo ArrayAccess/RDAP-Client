@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ArrayAccess\RdapClient\Tests\Integration;
+
+use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
+use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
+use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
+use ArrayAccess\RdapClient\Response\AsnResponse;
+use ArrayAccess\RdapClient\Response\DomainResponse;
+use ArrayAccess\RdapClient\Response\Ipv4Response;
+use ArrayAccess\RdapClient\Response\Ipv6Response;
+use ArrayAccess\RdapClient\Tests\Double\ArrayCache;
+use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Client::class)]
+final class ClientTest extends TestCase
+{
+    private FixtureHttpClient $http;
+
+    protected function setUp(): void
+    {
+        $this->http = (new FixtureHttpClient())->withBootstrapFiles();
+    }
+
+    public function testIpv4Lookup(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+
+        $response = $this->lookup('193.0.6.139');
+
+        self::assertInstanceOf(Ipv4Response::class, $response);
+        $definition = $response->getDefinition();
+        self::assertSame('193.0.0.0 - 193.0.7.255', $definition->getHandle()?->getPlainData());
+        self::assertSame('RIPE-NCC', $definition->getName()?->getPlainData());
+        self::assertSame('193.0.0.0', $definition->getStartAddress()?->getPlainData());
+        self::assertSame('193.0.7.255', $definition->getEndAddress()?->getPlainData());
+        self::assertFalse($definition->isError());
+        self::assertSame(
+            ['https://data.iana.org/rdap/ipv4.json', 'https://rdap.db.ripe.net/ip/193.0.6.139'],
+            $this->http->getRequestedUrls(),
+        );
+    }
+
+    public function testIpv6PrefixLookup(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/ip/2001:67c:2e8::/48', 'rdap/ripe-ip-2001-67c-2e8--48.json');
+
+        $response = $this->lookup('2001:67c:2e8::/48');
+
+        self::assertInstanceOf(Ipv6Response::class, $response);
+        self::assertSame('2001:67c:2e8::/48', $response->getDefinition()->getHandle()?->getPlainData());
+        self::assertSame('RIPE-NCC-NET', $response->getDefinition()->getName()?->getPlainData());
+    }
+
+    public function testAsnLookup(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/autnum/3333', 'rdap/ripe-autnum-3333.json');
+
+        $response = $this->lookup('AS3333');
+
+        self::assertInstanceOf(AsnResponse::class, $response);
+        self::assertSame('AS3333', $response->getDefinition()->getHandle()?->getPlainData());
+        self::assertSame('RIPE-NCC-AS', $response->getDefinition()->getName()?->getPlainData());
+    }
+
+    public function testDomainLookup(): void
+    {
+        $this->http->withFile(
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/verisign-domain-example.com.json',
+        );
+
+        $response = $this->lookup('example.com');
+
+        self::assertInstanceOf(DomainResponse::class, $response);
+        self::assertSame('2336799_DOMAIN_COM-VRSN', $response->getDefinition()->getHandle()?->getPlainData());
+        self::assertSame('domain', $response->getDefinition()->getObjectClassName()?->getPlainData());
+    }
+
+    public function testRdapErrorResponseKeepsItsCode(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/autnum/2136', 'rdap/ripe-autnum-2136-not-found.json', 404);
+
+        try {
+            $this->lookup('AS2136');
+            self::fail('An RDAP error response must throw');
+        } catch (RdapResponseException $exception) {
+            self::assertSame(404, $exception->getCode());
+            self::assertSame('Not Found - Requested object not found', $exception->getMessage());
+            self::assertSame(404, $exception->getResponse()['errorCode']);
+        }
+    }
+
+    public function testTooManyRequestsKeepsItsCode(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/too-many-requests.json', 429);
+
+        $this->expectException(RdapResponseException::class);
+        $this->expectExceptionCode(429);
+        $this->expectExceptionMessageIs(
+            'Error in processing request - Server is busy now, please try again later. Too Many Requests',
+        );
+
+        $this->lookup('193.0.6.139');
+    }
+
+    public function testEmptyErrorResponseKeepsItsStatus(): void
+    {
+        $url = 'https://rdap.verisign.com/com/v1/domain/not-registered.com';
+        $this->http->withBody($url, '', 404);
+
+        $this->expectException(RdapRemoteRequestException::class);
+        $this->expectExceptionCode(404);
+        $this->expectExceptionMessageIs(sprintf('Could not get RDAP response from %s', $url));
+
+        $this->lookup('not-registered.com');
+    }
+
+    public function testBootstrapFileIsReadFromTheCache(): void
+    {
+        $cache = new ArrayCache();
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+        $this->lookup('193.0.6.139', $cache);
+
+        $http = (new FixtureHttpClient())
+            ->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+        $client = new Client($http, new Psr17Factory(), $cache);
+        $client->request('193.0.6.139')?->getResponse();
+
+        self::assertSame(['https://rdap.db.ripe.net/ip/193.0.6.139'], $http->getRequestedUrls());
+    }
+
+    public function testInvalidCachedBootstrapFileIsFetchedAgain(): void
+    {
+        $cache = new ArrayCache();
+        $cache->set('rdap-client.bootstrap.' . md5('https://data.iana.org/rdap/ipv4.json'), '{}');
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+
+        $this->lookup('193.0.6.139', $cache);
+
+        self::assertSame(
+            ['https://data.iana.org/rdap/ipv4.json', 'https://rdap.db.ripe.net/ip/193.0.6.139'],
+            $this->http->getRequestedUrls(),
+        );
+    }
+
+    private function lookup(string $target, ?ArrayCache $cache = null): RdapResponseInterface
+    {
+        $request = new Client($this->http, new Psr17Factory(), $cache)->request($target);
+        self::assertNotNull($request);
+
+        return $request->getResponse();
+    }
+}

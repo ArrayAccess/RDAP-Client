@@ -1,0 +1,435 @@
+{
+  "handle" : "AS3333",
+  "startAutnum" : 3333,
+  "endAutnum" : 3333,
+  "name" : "RIPE-NCC-AS",
+  "status" : [ "active" ],
+  "entities" : [ {
+    "handle" : "MDIR-RIPE",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Managing Director" ], [ "kind", { }, "text", "group" ], [ "org", { }, "text", "ORG-NCC1-RIPE" ] ] ],
+    "roles" : [ "administrative" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "self",
+      "href" : "https://rdap.db.ripe.net/entity/MDIR-RIPE"
+    }, {
+      "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+      "rel" : "copyright",
+      "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+    } ],
+    "objectClassName" : "entity"
+  }, {
+    "handle" : "OPS4-RIPE",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "RIPE NCC Operations" ], [ "kind", { }, "text", "group" ], [ "email", {
+      "type" : "abuse"
+    }, "text", "abuse@ripe.net" ] ] ],
+    "roles" : [ "technical" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "self",
+      "href" : "https://rdap.db.ripe.net/entity/OPS4-RIPE"
+    }, {
+      "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+      "rel" : "copyright",
+      "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+    } ],
+    "objectClassName" : "entity"
+  }, {
+    "handle" : "ORG-RIEN1-RIPE",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Reseaux IP Europeens Network Coordination Centre (RIPE NCC)" ], [ "kind", { }, "text", "org" ], [ "adr", {
+      "label" : "P.O. Box 10096\n1001 EB\nAmsterdam\nNETHERLANDS"
+    }, "text", [ "", "", "", "", "", "", "" ] ], [ "tel", {
+      "type" : "voice"
+    }, "text", "+31205354444" ], [ "tel", {
+      "type" : "fax"
+    }, "text", "+31205354445" ] ] ],
+    "roles" : [ "registrant" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "self",
+      "href" : "https://rdap.db.ripe.net/entity/ORG-RIEN1-RIPE"
+    }, {
+      "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+      "rel" : "copyright",
+      "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+    } ],
+    "objectClassName" : "entity"
+  }, {
+    "handle" : "RIPE-NCC-END-MNT",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "RIPE-NCC-END-MNT" ], [ "kind", { }, "text", "individual" ], [ "org", { }, "text", "ORG-NCC1-RIPE" ] ] ],
+    "roles" : [ "registrant" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "self",
+      "href" : "https://rdap.db.ripe.net/entity/RIPE-NCC-END-MNT"
+    }, {
+      "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+      "rel" : "copyright",
+      "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+    } ],
+    "objectClassName" : "entity"
+  }, {
+    "handle" : "RIPE-NCC-MNT",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "RIPE-NCC-MNT" ], [ "kind", { }, "text", "individual" ] ] ],
+    "roles" : [ "registrant" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "self",
+      "href" : "https://rdap.db.ripe.net/entity/RIPE-NCC-MNT"
+    }, {
+      "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+      "rel" : "copyright",
+      "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+    } ],
+    "objectClassName" : "entity"
+  }, {
+    "handle" : "OPS4-RIPE",
+    "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "RIPE NCC Operations" ], [ "kind", { }, "text", "group" ], [ "email", {
+      "type" : "abuse"
+    }, "text", "abuse@ripe.net" ] ] ],
+    "roles" : [ "abuse" ],
+    "entities" : [ {
+      "handle" : "EXAMPLE1-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 1" ], [ "kind", { }, "text", "individual" ], [ "org", { }, "text", "ORG-Bb2-RIPE" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE1-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE2-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 2" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE2-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "MDIR-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Managing Director" ], [ "kind", { }, "text", "group" ], [ "org", { }, "text", "ORG-NCC1-RIPE" ] ] ],
+      "roles" : [ "administrative" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/MDIR-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE3-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 3" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE3-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE4-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 4" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE4-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE5-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 5" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE5-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "RIPE-NCC-MNT",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "RIPE-NCC-MNT" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "registrant" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/RIPE-NCC-MNT"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE6-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 6" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE6-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE7-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 7" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE7-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE8-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 8" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE8-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    }, {
+      "handle" : "EXAMPLE9-RIPE",
+      "vcardArray" : [ "vcard", [ [ "version", { }, "text", "4.0" ], [ "fn", { }, "text", "Example Person 9" ], [ "kind", { }, "text", "individual" ] ] ],
+      "roles" : [ "technical" ],
+      "links" : [ {
+        "value" : "https://rdap.db.ripe.net/autnum/3333",
+        "rel" : "self",
+        "href" : "https://rdap.db.ripe.net/entity/EXAMPLE9-RIPE"
+      }, {
+        "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+        "rel" : "copyright",
+        "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+      } ],
+      "objectClassName" : "entity"
+    } ],
+    "objectClassName" : "entity"
+  } ],
+  "remarks" : [ {
+    "description" : [ "Reseaux IP Europeens Network Coordination Centre (RIPE NCC)", "===========================================================", "AS3333 RIPE NCC - routing and peering policy", "-----------------------------------------------------------", "Open peering policy. We announce AS-RIPENCC only:", "AS3333, AS2121 (RIPE Meeting network) and AS12654", "(RIS routing beacons via RRC03, Amsterdam).", "Please build your filters from AS-RIPENCC.", "We reject RPKI-invalid routes, bogons, and prefixes", "longer than /24 (IPv4) or /48 (IPv6).", "We do not act on BGP communities sent to us.", "Exchanges: AMS-IX, NL-IX (bilateral and route servers)", "Details: https://www.peeringdb.com/asn/3333", "Peering: peering@ripe.net", "NOC: ops@ripe.net", "Abuse: abuse@ripe.net", "RIPE Meeting network", "RIS: RRC03 beacon transit (beacons in, nothing out)", "Route collectors (full table out, nothing in)", "Peers, route servers and transit" ]
+  } ],
+  "links" : [ {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-up",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-up/AS3333",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-up rdap-active",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-up/AS3333?status=active",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-down",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-down/AS3333",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-top",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-top/AS3333",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-top rdap-active",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-top/AS3333?status=active",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "rdap-bottom",
+    "href" : "https://rdap.db.ripe.net/autnums/rirSearch1/rdap-bottom/AS3333",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "https://rdap.db.ripe.net/autnum/3333",
+    "rel" : "self",
+    "href" : "https://rdap.db.ripe.net/autnum/3333",
+    "type" : "application/rdap+json"
+  }, {
+    "value" : "http://www.ripe.net/data-tools/support/documentation/terms",
+    "rel" : "copyright",
+    "href" : "http://www.ripe.net/data-tools/support/documentation/terms"
+  } ],
+  "events" : [ {
+    "eventAction" : "registration",
+    "eventDate" : "2002-08-13T12:58:13Z"
+  }, {
+    "eventAction" : "last changed",
+    "eventDate" : "2026-12-07T17:28:30Z"
+  } ],
+  "rdapConformance" : [ "nro_rdap_profile_asn_flat_0", "rirSearch1", "autnums", "cidr0", "rdap_level_0", "nro_rdap_profile_0", "redacted" ],
+  "notices" : [ {
+    "title" : "Filtered",
+    "description" : [ "This output has been filtered." ]
+  }, {
+    "title" : "Whois Inaccuracy Reporting",
+    "description" : [ "If you see inaccuracies in the results, please visit:" ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "inaccuracy-report",
+      "href" : "https://www.ripe.net/contact-form?topic=ripe_dbm&show_form=true",
+      "type" : "text/html"
+    } ]
+  }, {
+    "title" : "Source",
+    "description" : [ "Objects returned came from source", "RIPE" ]
+  }, {
+    "title" : "Terms and Conditions",
+    "description" : [ "This is the RIPE Database query service. The objects are in RDAP format." ],
+    "links" : [ {
+      "value" : "https://rdap.db.ripe.net/autnum/3333",
+      "rel" : "terms-of-service",
+      "href" : "http://www.ripe.net/db/support/db-terms-conditions.pdf",
+      "type" : "application/pdf"
+    } ]
+  } ],
+  "port43" : "whois.ripe.net",
+  "objectClassName" : "autnum",
+  "redacted" : [ {
+    "name" : {
+      "description" : "Personal phone information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='MDIR-RIPE')].vcardArray[1][?(@[0]=='phone')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal e-mail information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='MDIR-RIPE')].vcardArray[1][?(@[0]=='e-mail')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal address information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='MDIR-RIPE')].vcardArray[1][?(@[0]=='address')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal address information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='address')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal fax-no information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='fax-no')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal phone information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='phone')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal e-mail information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='e-mail')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal e-mail information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='ORG-RIEN1-RIPE')].vcardArray[1][?(@[0]=='e-mail')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal address information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='address')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal fax-no information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='fax-no')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal phone information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='phone')]",
+    "method" : "removal"
+  }, {
+    "name" : {
+      "description" : "Personal e-mail information"
+    },
+    "reason" : {
+      "description" : "Personal data"
+    },
+    "prePath" : "$.entities[?(@.handle=='OPS4-RIPE')].vcardArray[1][?(@[0]=='e-mail')]",
+    "method" : "removal"
+  } ]
+}
