@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ArrayAccess\RdapClient\Tests\Unit\Services;
+
+use ArrayAccess\RdapClient\Exceptions\FileNotFoundException;
+use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Services\AbstractRdapService;
+use ArrayAccess\RdapClient\Services\Ipv6Service;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(AbstractRdapService::class)]
+final class AbstractRdapServiceTest extends TestCase
+{
+    private const string BOOTSTRAP = __DIR__ . '/../../Fixtures/iana/ipv6.json';
+
+    public function testFromFileReadsTheBootstrapFile(): void
+    {
+        $service = Ipv6Service::fromFile(self::BOOTSTRAP);
+
+        self::assertSame('1.0', $service->getVersion());
+        self::assertSame(
+            'RDAP bootstrap file for IPv6 address allocations',
+            $service->getDescription(),
+        );
+        self::assertSame('2024-11-01T22:00:01+00:00', $service->getPublication()->format(DATE_ATOM));
+        self::assertCount(5, $service->getServices());
+    }
+
+    public function testFromFileFailsOnMissingFile(): void
+    {
+        $this->expectException(FileNotFoundException::class);
+
+        Ipv6Service::fromFile(__DIR__ . '/missing.json');
+    }
+
+    public function testFromJsonFailsOnInvalidContent(): void
+    {
+        $this->expectException(InvalidServiceDefinitionException::class);
+        $this->expectExceptionMessageIs('Protocol service URL "JSON" return invalid data');
+
+        Ipv6Service::fromJson('{"version": "1.0"}');
+    }
+
+    public function testFromUrlReportsWhyFetchingFailed(): void
+    {
+        $this->expectException(InvalidServiceDefinitionException::class);
+        $this->expectExceptionMessageMatches(
+            '~^Could not fetch protocol service URL ".+/missing\.json": .*No such file or directory$~',
+        );
+
+        Ipv6Service::fromURL(__DIR__ . '/missing.json');
+    }
+}
