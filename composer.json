@@ -37,6 +37,7 @@
         "psr/simple-cache": "^1.0 || ^2.0 || ^3.0"
     },
     "require-dev": {
+        "ext-simplexml": "*",
         "nyholm/psr7": "^1.8",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpstan/phpstan": "^2.4",
@@ -71,14 +72,15 @@
         ],
         "check:cs": "ecs check --clear-cache",
         "check:deps": "composer-dependency-analyser",
-        "check:lint": "parallel-lint --no-progress src tests ecs.php rector.php",
+        "check:lint": "parallel-lint --no-progress src tests tools resources ecs.php rector.php",
         "check:phpstan": "phpstan analyse --no-progress",
         "check:rector": "rector process --dry-run --clear-cache",
         "fix": [
             "rector process --clear-cache",
             "ecs check --fix --clear-cache"
         ],
-        "test": "phpunit"
+        "test": "phpunit",
+        "update:recovered-ipv4": "php tools/update-recovered-ipv4.php"
     },
     "scripts-descriptions": {
         "check": "Runs every check",
@@ -88,6 +90,7 @@
         "check:phpstan": "Runs the static analysis",
         "check:rector": "Lists the changes Rector would make",
         "fix": "Applies Rector, then ECS",
-        "test": "Runs the test suite"
+        "test": "Runs the test suite",
+        "update:recovered-ipv4": "Regenerates the recovered IPv4 blocks from the IANA registry"
     }
 }
