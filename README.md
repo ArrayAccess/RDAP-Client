@@ -40,6 +40,12 @@ For list of predefined recovered IPv4 addresses: **[recovered-ipv4.php](resource
 
 See [Client.php](src/Client.php) for more methods
 
+A target is a bare IP address, IP network, AS number or domain name. Input holding a port or a URL needs its host extracted first, for instance with `Wikimedia\IPUtils::splitHostAndPort()`, which also reads `[2001:db8::1]:443`, or with `parse_url()`:
+
+```php
+[$host] = \Wikimedia\IPUtils::splitHostAndPort('example.com:443') ?: ['example.com:443'];
+$request = $client->request($host); // example.com
+```
 
 ```php
 use ArrayAccess\RdapClient\Client;
