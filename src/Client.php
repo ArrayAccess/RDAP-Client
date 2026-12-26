@@ -23,6 +23,9 @@ use InvalidArgumentException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Psr\SimpleCache\CacheInterface;
 
 use function explode;
@@ -43,7 +46,7 @@ use function strlen;
 use function strtolower;
 use function trim;
 
-class Client implements RdapClientInterface, RdapHttpClientAwareInterface
+class Client implements RdapClientInterface, RdapHttpClientAwareInterface, LoggerAwareInterface
 {
     /**
      * @var string Version
@@ -88,12 +91,14 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
      * @param RequestFactoryInterface|null $requestFactory PSR-17 request factory,
      *      optional when the HTTP client also implements RequestFactoryInterface
      * @param CacheInterface|null $cache PSR-16 cache for the IANA bootstrap files
+     * @param LoggerInterface|null $logger PSR-3 logger the protocols send their messages to
      * @throws InvalidArgumentException if an HTTP client is given without a request factory
      */
     public function __construct(
         protected ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
         protected ?CacheInterface $cache = null,
+        protected ?LoggerInterface $logger = null,
     ) {
         if ($requestFactory === null && $httpClient instanceof RequestFactoryInterface) {
             $requestFactory = $httpClient;
@@ -130,6 +135,25 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface
     public function getCache(): ?CacheInterface
     {
         return $this->cache;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getLogger(): LoggerInterface
+    {
+        return $this->logger ??= new NullLogger();
+    }
+
+    /**
+     * Set the PSR-3 logger the protocols send their messages to
+     *
+     * @param LoggerInterface $logger
+     * @return void
+     */
+    public function setLogger(LoggerInterface $logger): void
+    {
+        $this->logger = $logger;
     }
 
     /**
