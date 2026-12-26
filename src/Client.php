@@ -18,7 +18,6 @@ use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
 use ArrayAccess\RdapClient\Protocols\IPv6Protocol;
 use ArrayAccess\RdapClient\Protocols\NsProtocol;
 use ArrayAccess\RdapClient\Services\AsnService;
-use ArrayAccess\RdapClient\Util\CIDR;
 use InvalidArgumentException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -27,6 +26,7 @@ use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Psr\SimpleCache\CacheInterface;
+use Wikimedia\IPUtils;
 
 use function explode;
 use function file_get_contents;
@@ -283,6 +283,10 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface, Logge
     /**
      * Guess type of target
      *
+     * An IP address or network is returned in its compact lowercase form, but a network off its
+     * prefix boundary is left there, so that its protocol can tell when it brings it back.
+     * A target that looks like an IP address without being a valid one is not taken for a domain.
+     *
      * @param string $target
      * @return ?array{0:string, 1:string}
      */
@@ -292,17 +296,11 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface, Logge
         if (!$target) {
             return null;
         }
-        if (str_contains($target, '/') && ($cidr = CIDR::cidrToRange($target))) {
-            if (str_contains($cidr[0], ':') || str_contains($cidr[1], ':')) {
-                if (CIDR::filterIp6($cidr[0]) && CIDR::filterIp6($cidr[1])) {
-                    return [self::IPV6, $target];
-                }
-            }
-            if (str_contains($cidr[0], '.') || str_contains($cidr[1], '.')) {
-                if (CIDR::filterIp4($cidr[0]) && CIDR::filterIp4($cidr[1])) {
-                    return [self::IPV4, $target];
-                }
-            }
+        if (IPUtils::isIPv4($target)) {
+            return [self::IPV4, IPUtils::prettifyIP($target) ?? $target];
+        }
+        if (IPUtils::isIPv6($target)) {
+            return [self::IPV6, IPUtils::prettifyIP($target) ?? $target];
         }
         if (preg_match('~^(?:ASN?)?([0-9]+)$~i', $target, $match)) {
             $target = $match[1] > 0 && $match[1] <= AsnService::MAX_INTEGER
@@ -310,14 +308,13 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface, Logge
                 : null;
             return $target ? [self::ASN, $target] : null;
         }
-        if (str_contains($target, ':') && ($ip6 = CIDR::filterIp6($target))) {
-            return [self::IPV6, $ip6];
-        }
-        if (!str_contains($target, '.')) {
+        // a domain has neither slash nor colon, and no top-level domain is all-numeric
+        if (!str_contains($target, '.')
+            || str_contains($target, '/')
+            || str_contains($target, ':')
+            || preg_match('~\.[0-9]+$~', $target)
+        ) {
             return null;
-        }
-        if ($ip4 = CIDR::filterIp4($target)) {
-            return [self::IPV4, $ip4];
         }
         $target = idn_to_ascii($target) ?: null;
         if (!$target) {

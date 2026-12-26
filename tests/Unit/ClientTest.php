@@ -27,11 +27,21 @@ final class ClientTest extends TestCase
     {
         yield 'IPv4' => ['193.0.6.139', ['ipv4', '193.0.6.139']];
         yield 'surrounding spaces' => [' 193.0.6.139 ', ['ipv4', '193.0.6.139']];
+        yield 'IPv4 with leading zeros' => ['193.000.006.139', ['ipv4', '193.0.6.139']];
         yield 'IPv4 prefix' => ['194.167.0.0/16', ['ipv4', '194.167.0.0/16']];
+        yield 'IPv4 prefix off its boundary' => ['194.167.137.5/16', ['ipv4', '194.167.137.5/16']];
+        yield 'IPv4 byte over 255' => ['999.1.1.1', null];
+        yield 'IPv4 with three bytes' => ['1.2.3', null];
+        yield 'IPv4 with five bytes' => ['1.2.3.4.5', null];
+        yield 'IPv4 prefix over 32' => ['1.2.3.4/33', null];
+        yield 'IPv4 prefix with a byte over 255' => ['300.1.1.1/8', null];
         yield 'IPv6' => ['2001:67c:2e8::1', ['ipv6', '2001:67c:2e8::1']];
         yield 'IPv6 with leading zeros' => ['2001:067C:02E8::1', ['ipv6', '2001:67c:2e8::1']];
         yield 'IPv6 prefix' => ['2001:67c:2e8::/48', ['ipv6', '2001:67c:2e8::/48']];
-        yield 'IPv4-mapped IPv6' => ['::ffff:1.2.3.4', ['ipv6', '::ffff:1.2.3.4']];
+        yield 'IPv6 prefix with leading zeros' => ['2001:067C:02E8::/48', ['ipv6', '2001:67c:2e8::/48']];
+        yield 'IPv6 prefix over 128' => ['2001:db8::/129', null];
+        yield 'IPv6 with too many groups' => ['1:2:3:4:5:6:7:8:9', null];
+        yield 'IPv4-mapped IPv6' => ['::ffff:1.2.3.4', null];
         yield 'AS prefix' => ['AS3333', ['asn', '3333']];
         yield 'lower-case AS prefix' => ['as3333', ['asn', '3333']];
         yield 'ASN prefix' => ['ASN3333', ['asn', '3333']];
@@ -43,6 +53,8 @@ final class ClientTest extends TestCase
         yield 'nameserver' => ['ns1.example.com', ['ns', 'ns1.example.com']];
         yield 'nameserver below a label' => ['a.ns.example.com', ['ns', 'a.ns.example.com']];
         yield 'domain named ns' => ['ns.example', ['domain', 'ns.example']];
+        yield 'numeric top-level domain' => ['example.123', null];
+        yield 'domain with a slash' => ['example.com/path', null];
         yield 'single label' => ['localhost', null];
         yield 'empty label' => ['a..com', null];
         yield 'empty' => ['', null];
