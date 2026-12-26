@@ -131,6 +131,22 @@ $client = new Client($httpClient, null, $cache);
 $client = new Client(new \GuzzleHttp\Client(['timeout' => 5]), new \GuzzleHttp\Psr7\HttpFactory());
 ```
 
+### Logging
+
+The client accepts a [PSR-3](https://www.php-fig.org/psr/psr-3/) logger, in its constructor or through `setLogger()`. The logger gets a warning when a network is off its prefix boundary, such as `194.167.137.5/16`: registries reject it, so it is looked up from its boundary, `194.167.0.0/16`, which the request's `getTarget()` also returns. Writing the messages to a file is the logger's job, for instance with Monolog:
+
+```php
+use ArrayAccess\RdapClient\Client;
+use Monolog\Handler\StreamHandler;
+use Monolog\Logger;
+
+$client = new Client(logger: new Logger('rdap', [new StreamHandler('/path/to/rdap.log')]));
+// or, on a client created elsewhere: $client->setLogger($logger);
+
+$request = $client->request('194.167.137.5/16');
+$request->getTarget(); // 194.167.0.0/16, and the log holds a warning
+```
+
 
 ## Note
 
