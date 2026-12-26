@@ -47,6 +47,8 @@ final class ClientTest extends TestCase
         yield 'ASN prefix' => ['ASN3333', ['asn', '3333']];
         yield 'number' => ['3333', ['asn', '3333']];
         yield 'zero' => ['0', null];
+        yield 'largest AS number' => ['AS4294967295', ['asn', '4294967295']];
+        yield 'AS number over 32 bits' => ['AS4294967296', null];
         yield 'domain' => ['example.com', ['domain', 'example.com']];
         yield 'upper-case domain' => ['EXAMPLE.COM', ['domain', 'example.com']];
         yield 'internationalized domain' => ['café.fr', ['domain', 'xn--caf-dma.fr']];

@@ -38,4 +38,21 @@ final class AsnServiceTest extends TestCase
     {
         self::assertSame($expected, AsnService::fromFile(self::BOOTSTRAP)->getRdapURL($target));
     }
+
+    /**
+     * @return iterable<string, array{string, ?string}>
+     */
+    public static function normalizedTargets(): iterable
+    {
+        yield 'prefixed number' => ['AS3333', '3333'];
+        yield 'largest 32-bit number' => ['4294967295', '4294967295'];
+        yield 'over 32 bits' => ['4294967296', null];
+        yield 'zero' => ['0', null];
+    }
+
+    #[DataProvider('normalizedTargets')]
+    public function testNormalize(string $target, ?string $expected): void
+    {
+        self::assertSame($expected, AsnService::fromFile(self::BOOTSTRAP)->normalize($target));
+    }
 }
