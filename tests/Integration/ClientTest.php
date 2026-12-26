@@ -58,6 +58,16 @@ final class ClientTest extends TestCase
         self::assertSame('RIPE-NCC-NET', $response->getDefinition()->getName()?->getPlainData());
     }
 
+    public function testPrefixOffItsBoundaryIsLookedUpFromItsBoundary(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/ip/2001:67c:2e8::/48', 'rdap/ripe-ip-2001-67c-2e8--48.json');
+
+        $request = new Client($this->http, new Psr17Factory())->ipv6('2001:67c:2e8:1::5/48');
+
+        self::assertSame('2001:67c:2e8::/48', $request?->getTarget());
+        self::assertSame('RIPE-NCC-NET', $request->getResponse()->getDefinition()->getName()?->getPlainData());
+    }
+
     public function testAsnLookup(): void
     {
         $this->http->withFile('https://rdap.db.ripe.net/autnum/3333', 'rdap/ripe-autnum-3333.json');

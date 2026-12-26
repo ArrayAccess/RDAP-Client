@@ -56,6 +56,14 @@ class IPv6Protocol extends AbstractIPProtocol
     /**
      * @inheritDoc
      */
+    protected function canonicalize(string $target): ?string
+    {
+        return Ipv6Service::canonicalize($target);
+    }
+
+    /**
+     * @inheritDoc
+     */
     public function createResponse(string $response, RdapRequestInterface $request): RdapResponseInterface
     {
         if ($request->getProtocol() !== $this) {

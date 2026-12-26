@@ -54,6 +54,14 @@ class IPv4Protocol extends AbstractIPProtocol
     }
 
     /**
+     * @inheritDoc
+     */
+    protected function canonicalize(string $target): ?string
+    {
+        return Ipv4Service::canonicalize($target);
+    }
+
+    /**
      * Create response object
      *
      * @param string $response
