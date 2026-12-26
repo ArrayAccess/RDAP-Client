@@ -2,6 +2,14 @@
 
 ## From 1.x to 2.0
 
+### PHP 8.4 is required
+
+The library requires PHP 8.4 or later, instead of 8.1.
+
+### Some data constructors renamed their argument
+
+The constructors of `AbstractArrayOrStringData`, `AbstractBooleanData`, `AbstractIntegerData` and `CustomUnNamedData` call their argument `$values` instead of `$data`. A call passing it by name, as `data: …`, must use `values: …`.
+
 ### The recovered IPv4 blocks moved to a data file
 
 The `ArrayAccess\RdapClient\Services\RecoveredIPv4` class and its `RECOVERED_IPS` constant are removed. The blocks are now in `resources/recovered-ipv4.php`, generated from the IANA registry, and the 1.x list held wrong prefix lengths. `Ipv4Service::addRecoveredIpv4()` and the `$addRecoveredIpv4` constructor argument work as before.
