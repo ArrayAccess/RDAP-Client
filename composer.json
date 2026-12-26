@@ -34,7 +34,8 @@
         "ext-json": "*",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
-        "psr/simple-cache": "^1.0 || ^2.0 || ^3.0"
+        "psr/simple-cache": "^1.0 || ^2.0 || ^3.0",
+        "wikimedia/ip-utils": "^6.0"
     },
     "require-dev": {
         "ext-simplexml": "*",
