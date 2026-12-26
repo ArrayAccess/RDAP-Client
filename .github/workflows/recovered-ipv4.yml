@@ -1,0 +1,57 @@
+name: Recovered IPv4 blocks
+
+on:
+  schedule:
+    - cron: '23 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  compare:
+    name: Compare with the IANA registry
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@v4
+
+      - name: Regenerate the list
+        run: composer update:recovered-ipv4
+
+      - name: Run tests
+        run: composer test
+
+      - name: Push the branch and open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: update/recovered-ipv4
+          COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...update/recovered-ipv4?expand=1
+        run: |
+          if git diff --quiet; then
+            echo 'The list matches the IANA registry.'
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$BRANCH"
+          git commit --all --message 'Update the recovered IPv4 blocks from the IANA registry'
+          git push --force origin "$BRANCH"
+
+          title='Update the recovered IPv4 blocks'
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length')
+          if [ "$open" = '0' ]; then
+            gh issue create --title "$title" --body "The IANA IPv4 Recovered Address Space registry changed. The branch \`$BRANCH\` holds the regenerated \`resources/recovered-ipv4.php\`, and the tests pass on it: [open a pull request]($COMPARE_URL)."
+          fi
