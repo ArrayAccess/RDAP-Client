@@ -8,5 +8,7 @@ parameters:
   paths:
     - src
     - tests
+    - tools
+    - resources
   tmpDir: .phpstan-tmp
   treatPhpDocTypesAsCertain: false

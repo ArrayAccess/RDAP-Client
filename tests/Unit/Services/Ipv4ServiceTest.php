@@ -44,6 +44,7 @@ final class Ipv4ServiceTest extends TestCase
     {
         yield 'recovered from an ARIN block' => ['137.59.0.1', 'https://rdap.apnic.net/'];
         yield 'recovered from another ARIN block' => ['45.64.0.1', 'https://rdap.apnic.net/'];
+        yield 'recovered beyond the first address of its block' => ['137.59.128.1', 'https://rdap.apnic.net/'];
         yield 'not recovered' => ['137.60.0.1', 'https://rdap.arin.net/registry/'];
     }
 

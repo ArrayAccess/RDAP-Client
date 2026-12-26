@@ -8,6 +8,7 @@ use ArrayAccess\RdapClient\Util\CIDR;
 use DateTimeInterface;
 
 use function array_merge;
+use function dirname;
 use function explode;
 use function is_array;
 use function is_numeric;
@@ -70,7 +71,7 @@ class Ipv4Service extends AbstractRdapService
     }
 
     /**
-     * Add the recovered IPv4 addresses
+     * Add the IPv4 blocks recovered by the IANA to the services of their regional registry
      * @return $this
      */
     public function addRecoveredIpv4(): static
@@ -79,7 +80,9 @@ class Ipv4Service extends AbstractRdapService
             return $this;
         }
         $this->addedRecovered = true;
-        foreach (RecoveredIPv4::RECOVERED_IPS as $target => $ips) {
+        /** @var array<string, array<string>> $recovered */
+        $recovered = require dirname(__DIR__, 2) . '/resources/recovered-ipv4.php';
+        foreach ($recovered as $target => $ips) {
             $offset = $this->getOffset($target);
             if ($offset === null) {
                 continue;
