@@ -6,5 +6,5 @@ namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
 
 interface RdapResponseDataStringableEmptyNameInterface extends RdapResponseDataStringableInterface
 {
-    public function getName(): void;
+    public function getName(): null;
 }

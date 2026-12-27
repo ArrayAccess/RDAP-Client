@@ -29,7 +29,10 @@ abstract class AbstractRdapResponseDataRecursiveEmptyName implements RdapRespons
     /**
      * @inheritDoc
      */
-    final public function getName(): void {}
+    final public function getName(): null
+    {
+        return null;
+    }
 
 
     /**

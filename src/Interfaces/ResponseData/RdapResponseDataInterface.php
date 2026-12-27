@@ -21,16 +21,22 @@ interface RdapResponseDataInterface extends JsonSerializable
 
     /**
      * Get name
+     *
+     * @return string|null null when the data has no name
      */
-    public function getName(); // @phpstan-ignore-line
+    public function getName(): ?string;
 
     /**
      * Get values of the data
+     *
+     * @return mixed
      */
-    public function getValues(); // @phpstan-ignore-line
+    public function getValues(): mixed;
 
     /**
      * Get plain data
+     *
+     * @return mixed
      */
-    public function getPlainData(); // @phpstan-ignore-line
+    public function getPlainData(): mixed;
 }

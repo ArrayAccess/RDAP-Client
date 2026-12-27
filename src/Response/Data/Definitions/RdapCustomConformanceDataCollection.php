@@ -103,9 +103,12 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
     }
 
     /**
-     * @return void
+     * @return null
      */
-    public function getName(): void {}
+    public function getName(): null
+    {
+        return null;
+    }
 
     /**
      * @return array<string, mixed>

@@ -29,6 +29,11 @@ use function rtrim;
 use function sprintf;
 use function str_starts_with;
 
+/**
+ * Base of the services built from an IANA bootstrap file
+ *
+ * @phpstan-consistent-constructor
+ */
 abstract class AbstractRdapService implements RdapServiceInterface
 {
     /**
@@ -344,7 +349,6 @@ abstract class AbstractRdapService implements RdapServiceInterface
                 sprintf('Protocol service URL "%s" return invalid data', $source),
             );
         }
-        // @phpstan-ignore-next-line
         return new static(
             $data['version'],
             $data['description'],

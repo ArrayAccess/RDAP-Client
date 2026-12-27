@@ -21,7 +21,10 @@ abstract class AbstractRdapResponseDataStringEmptyName implements RdapResponseDa
     /**
      * @inheritDoc
      */
-    final public function getName(): void {}
+    final public function getName(): null
+    {
+        return null;
+    }
 
     /**
      * @inheritDoc
