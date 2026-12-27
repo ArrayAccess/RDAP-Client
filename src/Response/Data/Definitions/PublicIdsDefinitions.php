@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArrayEmptyName;
 
 class PublicIdsDefinitions extends AbstractRdapResponseDataRecursiveArrayEmptyName
@@ -16,7 +15,7 @@ class PublicIdsDefinitions extends AbstractRdapResponseDataRecursiveArrayEmptyNa
     //    ];
 
     public function __construct(
-        RdapResponseDataStringableInterface|RdapResponseDataNamedInterface ...$data,
+        RdapResponseDataNamedInterface ...$data,
     ) {
         $this->values = [
             'type' => null,

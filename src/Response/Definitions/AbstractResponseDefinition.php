@@ -646,8 +646,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     );
                 }
                 $data = new PublicIdsDefinitions(...array_values(array_filter($values, static function ($item) {
-                    return $item instanceof RdapResponseDataStringableInterface
-                        || $item instanceof  RdapResponseDataNamedInterface;
+                    return $item instanceof RdapResponseDataNamedInterface;
                 })));
                 break;
             case EventsCollection::class:
