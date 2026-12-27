@@ -13,7 +13,3 @@ parameters:
     - resources
   tmpDir: .phpstan-tmp
   treatPhpDocTypesAsCertain: false
-  # phpstan-strict-rules turns these on; the response data classes narrow the types they inherit,
-  # which the typing of src/Response at levels 9 and max is to settle
-  reportMaybesInMethodSignatures: false
-  reportMaybesInPropertyPhpDocTypes: false

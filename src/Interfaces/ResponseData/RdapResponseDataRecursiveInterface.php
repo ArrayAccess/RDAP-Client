@@ -7,7 +7,7 @@ namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
 interface RdapResponseDataRecursiveInterface extends RdapResponseDataInterface
 {
     /**
-     * @return RdapResponseDataInterface|array<array-key, RdapResponseDataInterface>
+     * @return RdapResponseDataInterface|array<array-key, mixed>
      */
     public function getValues(): RdapResponseDataInterface|array;
 }

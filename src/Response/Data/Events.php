@@ -11,6 +11,7 @@ use IteratorAggregate;
 use function array_values;
 
 /**
+ * @extends AbstractRdapResponseDataRecursiveArray<array<array-key, EventsCollection>>
  * @template-implements IteratorAggregate<array-key, EventsCollection>
  */
 class Events extends AbstractRdapResponseDataRecursiveArray implements IteratorAggregate
@@ -26,7 +27,7 @@ class Events extends AbstractRdapResponseDataRecursiveArray implements IteratorA
     protected ?array $allowedKeys = null;
 
     /**
-     * @var EventsCollection[]
+     * @var array<array-key, EventsCollection>
      */
     protected array $values = [];
 

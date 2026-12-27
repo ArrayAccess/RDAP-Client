@@ -12,6 +12,7 @@ use IteratorAggregate;
 use Traversable;
 
 /**
+ * @template TValues of array<array-key, mixed> = array<array-key, mixed>
  * @template-implements IteratorAggregate<array-key, mixed>
  */
 abstract class AbstractRdapResponseDataRecursiveArray implements
@@ -26,7 +27,7 @@ abstract class AbstractRdapResponseDataRecursiveArray implements
     protected string $name;
 
     /**
-     * @var array<array-key, mixed> $values The values of the data
+     * @var TValues $values The values of the data
      */
     protected array $values;
 
@@ -48,7 +49,7 @@ abstract class AbstractRdapResponseDataRecursiveArray implements
 
     /**
      * Get values of the data
-     * @return array<array-key, mixed>
+     * @return TValues
      */
     public function getValues(): array
     {

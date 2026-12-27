@@ -8,6 +8,15 @@ use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecur
 use IteratorAggregate;
 
 /**
+ * @extends AbstractRdapResponseDataRecursiveArray<array{
+ *     value?: Value,
+ *     rel?: Rel,
+ *     href?: Href,
+ *     hreflang?: HrefLang,
+ *     title?: Title,
+ *     media?: Media,
+ *     type?: Type,
+ * }>
  * @template-implements IteratorAggregate<string, Value|Rel|Href|HrefLang|Title|Media|Type>
  */
 class Link extends AbstractRdapResponseDataRecursiveArray implements IteratorAggregate
@@ -76,14 +85,6 @@ class Link extends AbstractRdapResponseDataRecursiveArray implements IteratorAgg
             }
             $this->values['value'] = $arg;
         }
-    }
-
-    /**
-     * @return array<string, Value|Rel|Href|HrefLang|Title|Media|Type>
-     */
-    public function getValues(): array
-    {
-        return $this->values;
     }
 
     /**
