@@ -24,6 +24,10 @@ A network off its prefix boundary is looked up from that boundary: `194.167.137.
 
 The protocols send their messages to the PSR-3 logger of their client. A class implementing `RdapClientInterface` must add `getLogger(): Psr\Log\LoggerInterface`, which may return a `Psr\Log\NullLogger`.
 
+### `RdapHttpClientAwareInterface` is merged into `RdapClientInterface`
+
+Every client fetches the bootstrap files and the RDAP responses, so `RdapClientInterface` now declares `getHttpClient()`, `getCache()` and `fetch()`, and `RdapHttpClientAwareInterface` is removed. A class implementing `RdapClientInterface` must add these methods; one implementing `RdapHttpClientAwareInterface` only has to drop it from its `implements` list.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

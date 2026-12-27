@@ -7,7 +7,6 @@ namespace ArrayAccess\RdapClient\Protocols;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\RdapServerNotFoundException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
-use ArrayAccess\RdapClient\Interfaces\RdapHttpClientAwareInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
@@ -60,9 +59,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     protected function loadService(string $serviceClass, string $url): AbstractRdapService
     {
         $client = $this->getClient();
-        if (!$client instanceof RdapHttpClientAwareInterface
-            || ($client->getHttpClient() === null && $client->getCache() === null)
-        ) {
+        if ($client->getHttpClient() === null && $client->getCache() === null) {
             return $serviceClass::fromURL($url);
         }
 

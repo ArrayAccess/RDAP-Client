@@ -10,7 +10,6 @@ use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
-use ArrayAccess\RdapClient\Interfaces\RdapHttpClientAwareInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Protocols\AsnProtocol;
@@ -47,7 +46,7 @@ use function strlen;
 use function strtolower;
 use function trim;
 
-class Client implements RdapClientInterface, RdapHttpClientAwareInterface, LoggerAwareInterface
+class Client implements RdapClientInterface, LoggerAwareInterface
 {
     /**
      * @var string Version
