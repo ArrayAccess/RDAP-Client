@@ -12,7 +12,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 
-use function array_keys;
 use function array_merge;
 use function array_search;
 use function array_unique;
@@ -179,19 +178,16 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * Create targets
      *
      * @param string ...$target
-     * @return array<array-key, string>
+     * @return list<string>
      */
     private function createTargets(string ...$target): array
     {
         $targets = [];
         foreach ($target as $item) {
-            if (isset($targets[$item])) {
-                continue;
-            }
-            $item = $this->normalizeSource($item);
-            $targets[$item] = true;
+            $targets[] = $this->normalizeSource($item);
         }
-        return array_keys($targets);
+
+        return array_values(array_unique($targets));
     }
 
 
