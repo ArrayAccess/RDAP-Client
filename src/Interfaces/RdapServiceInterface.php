@@ -15,6 +15,7 @@ interface RdapServiceInterface
      *
      * @param string $target
      * @return never
+     * @throws \ArrayAccess\RdapClient\Exceptions\InvalidTargetException
      */
     public function throwInvalidTarget(string $target): never;
 

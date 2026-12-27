@@ -6,6 +6,7 @@ namespace ArrayAccess\RdapClient\Tests\Unit\Services;
 
 use ArrayAccess\RdapClient\Exceptions\FileNotFoundException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Services\AbstractRdapService;
 use ArrayAccess\RdapClient\Services\Ipv6Service;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +28,25 @@ final class AbstractRdapServiceTest extends TestCase
         );
         self::assertSame('2024-11-01T22:00:01+00:00', $service->getPublication()->format(DATE_ATOM));
         self::assertCount(5, $service->getServices());
+    }
+
+    public function testPrependFailsOnInvalidTarget(): void
+    {
+        $service = Ipv6Service::fromFile(self::BOOTSTRAP);
+
+        $this->expectException(InvalidTargetException::class);
+        $this->expectExceptionMessageIs('Target 2001:db8::/129 is not valid');
+
+        $service->prepend('https://rdap.example/', '2001:db8::/129');
+    }
+
+    public function testInvalidTargetIsStillAnInvalidServiceDefinition(): void
+    {
+        $service = Ipv6Service::fromFile(self::BOOTSTRAP);
+
+        $this->expectException(InvalidServiceDefinitionException::class);
+
+        $service->prepend('https://rdap.example/', '2001:db8::/129');
     }
 
     public function testFromFileFailsOnMissingFile(): void

@@ -50,6 +50,7 @@ interface RdapRequestInterface
      *
      * @return RdapResponseInterface
      *
+     * @throws \ArrayAccess\RdapClient\Exceptions\InvalidTargetException if the target is not valid for the protocol
      * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException
      * @throws \ArrayAccess\RdapClient\Exceptions\RdapResponseException
      */

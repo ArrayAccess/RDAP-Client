@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient;
 
 use ArrayAccess\RdapClient\Exceptions\EmptyArgumentException;
+use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
@@ -343,6 +344,8 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface, Logge
      * @param string|int $target
      * @param string|null $protocol
      * @return Interfaces\RdapRequestInterface|null
+     * @throws EmptyArgumentException if the target is empty
+     * @throws InvalidTargetException if no protocol is given and the type of the target can not be guessed
      */
     public function request(string|int $target, ?string $protocol = null): ?Interfaces\RdapRequestInterface
     {
@@ -365,8 +368,8 @@ class Client implements RdapClientInterface, RdapHttpClientAwareInterface, Logge
         }
 
         if (!$protocol) {
-            throw new EmptyArgumentException(
-                'Protocol is empty & can not guess.',
+            throw new InvalidTargetException(
+                sprintf('Target %s is not valid', $target),
             );
         }
 
