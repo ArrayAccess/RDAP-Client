@@ -70,9 +70,9 @@ class CustomNamedData implements RdapResponseDataInterface, RdapResponseDataName
     }
 
     /**
-     * @return array<array-key, mixed>
+     * @inheritDoc
      */
-    public function getPlainData(): array
+    public function getPlainData(): mixed
     {
         if (is_array($this->values)) {
             return self::plainDataOf($this->values);
