@@ -22,14 +22,14 @@ abstract class AbstractRdapResponseDataRecursiveArray implements
     use AllowedKeyDataTraits;
 
     /**
-     * @var string $name The name of the data
+     * @var string $name The name of the data, which each data defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
      * @var TValues $values The values of the data
      */
-    protected array $values;
+    protected array $values = [];
 
     /**
      * @inheritDoc

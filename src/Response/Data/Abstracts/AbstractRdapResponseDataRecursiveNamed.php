@@ -6,21 +6,33 @@ namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataRecursiveNamedInterface;
+use ArrayAccess\RdapClient\Response\Data\Definitions\UnnamedRecursiveArrayEmptyNameData;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
+use Stringable;
 
 abstract class AbstractRdapResponseDataRecursiveNamed implements RdapResponseDataRecursiveNamedInterface
 {
     use AllowedKeyDataTraits;
 
     /**
-     * @var string $name Response name
+     * @var string $name The name of the data, which each data defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
-     * @var RdapResponseDataInterface $values Response data
+     * @var UnnamedRecursiveArrayEmptyNameData $values The strings of the data
      */
-    protected RdapResponseDataInterface $values;
+    protected UnnamedRecursiveArrayEmptyNameData $values;
+
+    /**
+     * Constructor
+     *
+     * @param string|Stringable ...$data The strings of the data, or data without a name
+     */
+    public function __construct(string|Stringable ...$data)
+    {
+        $this->values = new UnnamedRecursiveArrayEmptyNameData(...$data);
+    }
 
     /**
      * @inheritDoc
@@ -41,7 +53,7 @@ abstract class AbstractRdapResponseDataRecursiveNamed implements RdapResponseDat
     /**
      * @inheritDoc
      */
-    public function getValues(): RdapResponseDataInterface
+    public function getValues(): UnnamedRecursiveArrayEmptyNameData
     {
         return $this->values;
     }

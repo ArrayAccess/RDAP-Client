@@ -47,7 +47,7 @@ class DomainProtocol extends AbstractRdapProtocol
      */
     public function getService(): DomainService
     {
-        if (!isset($this->services) || !($this->services instanceof DomainService)) {
+        if (!$this->services instanceof DomainService) {
             $this->services = $this->loadService(DomainService::class, self::DOMAIN_URI);
         }
         return $this->services;

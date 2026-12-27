@@ -11,7 +11,10 @@ abstract class AbstractBooleanData implements RdapResponseDataInterface
 {
     use AllowedKeyDataTraits;
 
-    protected string $name;
+    /**
+     * @var string $name The name of the data, which each data defines
+     */
+    abstract protected string $name { get; }
 
     public function __construct(
         protected bool $values,

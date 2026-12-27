@@ -38,7 +38,7 @@ class AsnProtocol extends AbstractRdapProtocol
      */
     public function getService(): AsnService
     {
-        if (!isset($this->services) || !$this->services instanceof AsnService) {
+        if (!$this->services instanceof AsnService) {
             $this->services = $this->loadService(AsnService::class, self::ASN_URI);
         }
         return $this->services;

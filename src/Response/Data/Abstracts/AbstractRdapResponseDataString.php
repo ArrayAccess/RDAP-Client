@@ -8,9 +8,6 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterfac
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 
-use function explode;
-use function ucfirst;
-
 abstract class AbstractRdapResponseDataString implements
     RdapResponseDataStringableInterface,
     RdapResponseDataNamedInterface
@@ -18,9 +15,9 @@ abstract class AbstractRdapResponseDataString implements
     use AllowedKeyDataTraits;
 
     /**
-     * @var string $name The name of the class
+     * @var string $name The name of the data, which each data defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
      * Constructor
@@ -44,10 +41,6 @@ abstract class AbstractRdapResponseDataString implements
      */
     public function getName(): string
     {
-        if (!isset($this->name)) {
-            $className = explode('\\', static::class);
-            $this->name = ucfirst(end($className));
-        }
         return $this->name;
     }
 

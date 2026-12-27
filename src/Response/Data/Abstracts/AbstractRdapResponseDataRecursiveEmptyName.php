@@ -13,9 +13,13 @@ abstract class AbstractRdapResponseDataRecursiveEmptyName implements RdapRespons
     use AllowedKeyDataTraits;
 
     /**
-     * @var RdapResponseDataInterface $values
+     * Constructor
+     *
+     * @param RdapResponseDataInterface $values The data held
      */
-    protected RdapResponseDataInterface $values;
+    public function __construct(
+        protected RdapResponseDataInterface $values,
+    ) {}
 
     /**
      * @inheritDoc

@@ -62,6 +62,10 @@ A subclass of `AbstractObjectiveClassNameDataDefinition` implements `getExpected
 
 `AbstractRdapProtocol::$name` is an abstract property: a protocol extending it must define `protected string $name`, which `getName()` returns.
 
+### Response data must define their name, and their parents initialize their values
+
+`$name` is an abstract property of `AbstractRdapResponseDataString`, `AbstractBooleanData`, `AbstractIntegerData`, `AbstractDateData`, `AbstractArrayOrStringData`, `AbstractRdapResponseDataRecursiveArray` and `AbstractRdapResponseDataRecursiveNamed`: a data extending one of them must define `protected string $name`, and `AbstractRdapResponseDataString` no longer derives it from the class name. `AbstractRdapResponseDataRecursiveNamed` declares the constructor its subclasses repeated, which takes strings, and its `getValues()` returns `UnnamedRecursiveArrayEmptyNameData`. `AbstractRdapResponseDataRecursiveEmptyName` takes its values in its constructor. `AbstractRdapProtocol::getService()` is abstract, and `$services` is `null` until the protocol loads its service.
+
 ### `NamedRecursiveObjectData` is renamed `VCardParameters`
 
 `Response\Data\Definitions\NamedRecursiveObjectData` holds the parameters of a vCard property and is renamed `VCardParameters`. It has no name, as `EmptyObject`, so its `getName()` returns `null` instead of throwing an `Error`.

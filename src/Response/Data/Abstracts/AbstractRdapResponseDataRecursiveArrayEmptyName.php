@@ -24,7 +24,7 @@ abstract class AbstractRdapResponseDataRecursiveArrayEmptyName implements
     /**
      * @var TValues $values The values of the data
      */
-    protected array $values;
+    protected array $values = [];
 
     /**
      * @inheritDoc

@@ -16,9 +16,9 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
     use AllowedKeyDataTraits;
 
     /**
-     * @var string $name name of the data
+     * @var string $name The name of the data, which each data defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
      * @param array<array-key, mixed>|string|Stringable $values
