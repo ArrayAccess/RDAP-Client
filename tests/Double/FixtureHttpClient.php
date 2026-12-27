@@ -6,9 +6,11 @@ namespace ArrayAccess\RdapClient\Tests\Double;
 
 use LogicException;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use RuntimeException;
 
 /**
  * PSR-18 client that answers each URL with a recorded response
@@ -18,7 +20,7 @@ final class FixtureHttpClient implements ClientInterface
     private const string FIXTURES = __DIR__ . '/../Fixtures';
 
     /**
-     * @var array<string, array{int, string}> status and body by URL
+     * @var array<string, array{int, string, array<string, string>}|ClientExceptionInterface> response or error by URL
      */
     private array $responses = [];
 
@@ -34,22 +36,37 @@ final class FixtureHttpClient implements ClientInterface
     /**
      * Answers the given URL with a fixture file, relative to tests/Fixtures
      */
-    public function withFile(string $url, string $file, int $status = 200): self
+    /**
+     * @param array<string, string> $headers
+     */
+    public function withFile(string $url, string $file, int $status = 200, array $headers = []): self
     {
         $body = file_get_contents(self::FIXTURES . '/' . $file);
         if ($body === false) {
             throw new LogicException(sprintf('Fixture "%s" cannot be read', $file));
         }
 
-        return $this->withBody($url, $body, $status);
+        return $this->withBody($url, $body, $status, $headers);
     }
 
     /**
      * Answers the given URL with the given body
+     *
+     * @param array<string, string> $headers
      */
-    public function withBody(string $url, string $body, int $status = 200): self
+    public function withBody(string $url, string $body, int $status = 200, array $headers = []): self
     {
-        $this->responses[$url] = [$status, $body];
+        $this->responses[$url] = [$status, $body, $headers];
+
+        return $this;
+    }
+
+    /**
+     * Fails on the given URL as if the server could not be reached
+     */
+    public function withNetworkError(string $url, string $message): self
+    {
+        $this->responses[$url] = new class ($message) extends RuntimeException implements ClientExceptionInterface {};
 
         return $this;
     }
@@ -74,9 +91,17 @@ final class FixtureHttpClient implements ClientInterface
             throw new LogicException(sprintf('Unexpected request to "%s"', $url));
         }
 
-        [$status, $body] = $this->responses[$url];
+        if ($this->responses[$url] instanceof ClientExceptionInterface) {
+            throw $this->responses[$url];
+        }
 
-        return $this->factory->createResponse($status)->withBody($this->factory->createStream($body));
+        [$status, $body, $headers] = $this->responses[$url];
+        $response = $this->factory->createResponse($status)->withBody($this->factory->createStream($body));
+        foreach ($headers as $name => $value) {
+            $response = $response->withHeader($name, $value);
+        }
+
+        return $response;
     }
 
     /**

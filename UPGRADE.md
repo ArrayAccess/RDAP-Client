@@ -34,6 +34,14 @@ Every client fetches the bootstrap files and the RDAP responses, so `RdapClientI
 
 The `file_get_contents()` fallback is removed, with `RdapRequestInterface::DEFAULT_STREAM_CONTEXT`, and so is the cache of the IANA bootstrap files in the system temporary directory: give the client a PSR-16 cache to keep them from one client to the next. `fromURL()` is removed from `RdapServiceInterface` and the services; read a local bootstrap file with `fromFile()`, or pass the content of one to `fromJson()`.
 
+### Remote errors keep their HTTP status
+
+`RdapResponseException` now extends `RdapRemoteRequestException`, and both give the HTTP status, the PSR-7 response and the `Retry-After` header. A `catch (RdapRemoteRequestException)` placed before a `catch (RdapResponseException)` now catches the RDAP error responses too: put the latter first.
+
+An error response that is not RDAP JSON, such as a 500 with an HTML page, throws `RdapRemoteRequestException` with the HTTP status as code, instead of `InvalidDataTypeException` with code 0. So does an IANA bootstrap file answered with an error, instead of `InvalidServiceDefinitionException`, and a redirection the HTTP client did not follow. A class implementing `RdapClientInterface` must make `fetch()` throw for any status outside 2xx, instead of returning the body.
+
+A failed request is no longer remembered: the next call to `getResponse()` sends it again, instead of throwing the previous error without its status.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

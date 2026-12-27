@@ -40,12 +40,15 @@ interface RdapClientInterface
     /**
      * Fetch the body of the given URL
      *
-     * The body is returned regardless of the HTTP status code,
-     * so RDAP error responses (RFC 9083 section 6) can be parsed.
+     * Only the body of a successful response is returned: any other status, a redirection
+     * the HTTP client did not follow included, throws.
      *
      * @param string $url
      * @return string
-     * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException
+     * @throws \ArrayAccess\RdapClient\Exceptions\RdapResponseException if the server answers with an RDAP error
+     *      response (RFC 9083 section 6)
+     * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException if the server answers with any other
+     *      error or an empty body, or can not be reached
      */
     public function fetch(string $url): string;
 }

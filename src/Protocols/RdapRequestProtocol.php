@@ -150,21 +150,17 @@ class RdapRequestProtocol implements RdapRequestInterface
                 sprintf('Could not get Rdap URL for %s', $this->getTarget()),
             );
         }
-        if ($this->errorCode !== 0 || $this->errorMessage) {
-            throw new RdapRemoteRequestException(
-                $this->errorMessage ?? '',
-                $this->errorCode,
-            );
-        }
 
+        $this->errorCode = 0;
+        $this->errorMessage = null;
         try {
             $content = $this->getProtocol()->getClient()->fetch($this->rdapSearchURL);
+
+            return $this->response = $this->protocol->createResponse($content, $this);
         } catch (RdapRemoteRequestException $e) {
             $this->errorCode = $e->getCode();
             $this->errorMessage = $e->getMessage();
             throw $e;
         }
-
-        return $this->response = $this->protocol->createResponse($content, $this);
     }
 }

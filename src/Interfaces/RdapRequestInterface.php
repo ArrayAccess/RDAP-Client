@@ -47,13 +47,17 @@ interface RdapRequestInterface
     public function withRdapSearchURL(string $url): static;
 
     /**
-     * Get the error code
+     * Get the error code of the last failed attempt to get the response
+     *
+     * A failed attempt is not remembered: the next call to getResponse() sends the request again.
+     *
      * @return int 0 if no error
      */
     public function getErrorCode(): int;
 
     /**
-     * Get the error message
+     * Get the error message of the last failed attempt to get the response
+     *
      * @return string|null The error message
      */
     public function getErrorMessage(): ?string;
