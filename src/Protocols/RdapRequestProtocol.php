@@ -119,7 +119,7 @@ class RdapRequestProtocol implements RdapRequestInterface
 
         // validate target
         $path = array_pop($targetUrl);
-        if (!$path) {
+        if ($path === null || $path === '') {
             throw new RuntimeException(
                 'Could not get RDAP search path from URL',
             );
@@ -140,12 +140,12 @@ class RdapRequestProtocol implements RdapRequestInterface
      */
     public function getResponse(): RdapResponseInterface
     {
-        if ($this->response) {
+        if ($this->response !== null) {
             return $this->response;
         }
 
         $this->rdapSearchURL ??= $this->getProtocol()->getFindURL($this->getTarget());
-        if (!$this->rdapSearchURL) {
+        if ($this->rdapSearchURL === null || $this->rdapSearchURL === '') {
             throw new RuntimeException(
                 sprintf('Could not get Rdap URL for %s', $this->getTarget()),
             );

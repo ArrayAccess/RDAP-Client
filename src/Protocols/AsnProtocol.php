@@ -24,7 +24,7 @@ class AsnProtocol extends AbstractRdapProtocol
     public function __construct(RdapClientInterface $client, ?AsnService $service = null)
     {
         parent::__construct($client);
-        if ($service) {
+        if ($service !== null) {
             $this->services = $service;
         }
     }

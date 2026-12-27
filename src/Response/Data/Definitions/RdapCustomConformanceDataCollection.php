@@ -79,7 +79,7 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
     }
 
     /**
-     * @return ?array<array-key, mixed>
+     * @return ?array<array-key, string>
      */
     public function getAllowedKeys(): ?array
     {

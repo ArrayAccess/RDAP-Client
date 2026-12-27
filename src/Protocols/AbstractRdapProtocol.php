@@ -98,11 +98,11 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     public function getFindURL(string $target): string
     {
         $normalize = $this->getService()->normalize($target);
-        if (!$normalize) {
+        if ($normalize === null || $normalize === '') {
             $this->getService()->throwInvalidTarget($target);
         }
         $url = $this->getService()->getRdapURL($normalize);
-        if (!$url) {
+        if ($url === null || $url === '') {
             throw new RdapServerNotFoundException(
                 sprintf('Could not get Rdap URL for %s', $target),
             );

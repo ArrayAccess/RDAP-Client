@@ -90,7 +90,7 @@ abstract class AbstractIpService extends AbstractRdapService
             $urls = $service[1] ?? [];
             $url = reset($urls);
 
-            if (!$url) {
+            if ($url === false || $url === '') {
                 continue;
             }
 

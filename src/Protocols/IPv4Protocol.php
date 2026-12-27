@@ -24,7 +24,7 @@ class IPv4Protocol extends AbstractIPProtocol
     public function __construct(RdapClientInterface $client, ?Ipv4Service $service = null)
     {
         parent::__construct($client);
-        if ($service) {
+        if ($service !== null) {
             $this->services = $service;
         }
     }

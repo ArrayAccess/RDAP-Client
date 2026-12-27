@@ -23,7 +23,7 @@ class NsProtocol extends AbstractRdapProtocol
     public function __construct(RdapClientInterface $client, ?NsService $service = null)
     {
         parent::__construct($client);
-        if ($service) {
+        if ($service !== null) {
             $this->services = $service;
         }
     }

@@ -22,7 +22,7 @@ class DomainProtocol extends AbstractRdapProtocol
     public function __construct(RdapClientInterface $client, ?DomainService $service = null)
     {
         parent::__construct($client);
-        if ($service) {
+        if ($service !== null) {
             $this->services = $service;
         }
     }

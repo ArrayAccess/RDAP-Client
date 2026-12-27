@@ -220,7 +220,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
     {
         $offset = $this->getOffset($rdapURL);
         $targets = $this->createTargets(...$target);
-        if (empty($targets)) {
+        if ($targets === []) {
             return;
         }
         if ($offset !== null && isset($this->services[$offset])) {
@@ -238,7 +238,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
     {
         $offset = $this->getOffset($rdapURL);
         $targets = $this->createTargets(...$target);
-        if (empty($targets)) {
+        if ($targets === []) {
             return;
         }
         if ($offset !== null && isset($this->services[$offset])) {
@@ -255,12 +255,12 @@ abstract class AbstractRdapService implements RdapServiceInterface
     public function remove(string $definition): void
     {
         foreach ($this->services as $key => $service) {
-            $offset = array_search($definition, $service[0]);
+            $offset = array_search($definition, $service[0], true);
             if ($offset === false) {
                 continue;
             }
             unset($this->services[$key][0][$offset]);
-            if (empty($this->services[$key][0])) {
+            if ($this->services[$key][0] === []) {
                 unset($this->services[$key]);
                 continue;
             }

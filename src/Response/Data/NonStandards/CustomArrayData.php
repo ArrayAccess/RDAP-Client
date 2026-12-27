@@ -7,6 +7,8 @@ namespace ArrayAccess\RdapClient\Response\Data\NonStandards;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 
+use function is_string;
+
 class CustomArrayData implements RdapResponseDataInterface
 {
     use AllowedKeyDataTraits;
@@ -36,7 +38,7 @@ class CustomArrayData implements RdapResponseDataInterface
         $this->data = [];
         foreach ($data as $item) {
             $name = $item->getName();
-            if (!$name) {
+            if (!is_string($name) || $name === '') {
                 $this->data[] = $item;
                 continue;
             }

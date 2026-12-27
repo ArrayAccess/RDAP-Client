@@ -58,7 +58,7 @@ class AsnService extends AbstractRdapService
             return null;
         }
         $target = strtolower($target);
-        if (!preg_match('~^(?:asn?)?([0-9]+)$~', $target, $match)) {
+        if (preg_match('~^(?:asn?)?([0-9]+)$~', $target, $match) !== 1) {
             return null;
         }
         $integer = ((int) ($match[1]));
@@ -80,7 +80,7 @@ class AsnService extends AbstractRdapService
         foreach ($this->services as $service) {
             $urls = $service[1] ?? [];
             $url = reset($urls);
-            if (!$url) {
+            if ($url === false || $url === '') {
                 continue;
             }
             foreach ($service[0] as $number) {
