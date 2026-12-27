@@ -11,7 +11,6 @@ use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
-use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Protocols\AsnProtocol;
 use ArrayAccess\RdapClient\Protocols\DomainProtocol;
 use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
@@ -29,19 +28,14 @@ use Psr\SimpleCache\CacheInterface;
 use Wikimedia\IPUtils;
 
 use function explode;
-use function file_get_contents;
 use function idn_to_ascii;
 use function is_a;
 use function is_array;
 use function is_int;
 use function is_object;
-use function is_string;
 use function preg_match;
-use function restore_error_handler;
-use function set_error_handler;
 use function sprintf;
 use function str_contains;
-use function stream_context_create;
 use function strlen;
 use function strtolower;
 use function trim;
@@ -77,25 +71,22 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     ];
 
     /**
-     * @var RequestFactoryInterface|null $requestFactory The PSR-17 request factory
+     * @var RequestFactoryInterface $requestFactory The PSR-17 request factory
      */
-    protected ?RequestFactoryInterface $requestFactory;
+    protected RequestFactoryInterface $requestFactory;
 
     /**
      * Constructor
      *
-     * Without arguments, requests are made with file_get_contents() and the
-     * IANA bootstrap files are cached in the system temporary directory.
-     *
-     * @param ClientInterface|null $httpClient PSR-18 client used for bootstrap and RDAP requests
+     * @param ClientInterface $httpClient PSR-18 client used for bootstrap and RDAP requests
      * @param RequestFactoryInterface|null $requestFactory PSR-17 request factory,
      *      optional when the HTTP client also implements RequestFactoryInterface
      * @param CacheInterface|null $cache PSR-16 cache for the IANA bootstrap files
      * @param LoggerInterface|null $logger PSR-3 logger the protocols send their messages to
-     * @throws InvalidArgumentException if an HTTP client is given without a request factory
+     * @throws InvalidArgumentException if no request factory is given and the HTTP client is not one
      */
     public function __construct(
-        protected ?ClientInterface $httpClient = null,
+        protected ClientInterface $httpClient,
         ?RequestFactoryInterface $requestFactory = null,
         protected ?CacheInterface $cache = null,
         protected ?LoggerInterface $logger = null,
@@ -103,9 +94,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
         if ($requestFactory === null && $httpClient instanceof RequestFactoryInterface) {
             $requestFactory = $httpClient;
         }
-        if ($httpClient !== null && $requestFactory === null) {
+        if ($requestFactory === null) {
             throw new InvalidArgumentException(
-                'A PSR-17 request factory is required when using a PSR-18 HTTP client',
+                'A PSR-17 request factory is required when the PSR-18 HTTP client is not one',
             );
         }
         $this->requestFactory = $requestFactory;
@@ -114,7 +105,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     /**
      * @inheritDoc
      */
-    public function getHttpClient(): ?ClientInterface
+    public function getHttpClient(): ClientInterface
     {
         return $this->httpClient;
     }
@@ -122,9 +113,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     /**
      * Get the PSR-17 request factory
      *
-     * @return RequestFactoryInterface|null
+     * @return RequestFactoryInterface
      */
-    public function getRequestFactory(): ?RequestFactoryInterface
+    public function getRequestFactory(): RequestFactoryInterface
     {
         return $this->requestFactory;
     }
@@ -161,10 +152,6 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      */
     public function fetch(string $url): string
     {
-        if ($this->httpClient === null || $this->requestFactory === null) {
-            return $this->fetchWithStream($url);
-        }
-
         $request = $this->requestFactory
             ->createRequest('GET', $url)
             ->withHeader('Accept', 'application/rdap+json,application/json;q=0.9,*/*;q=0.8')
@@ -184,39 +171,6 @@ class Client implements RdapClientInterface, LoggerAwareInterface
             throw new RdapRemoteRequestException(
                 sprintf('Could not get RDAP response from %s', $url),
                 $response->getStatusCode(),
-            );
-        }
-        return $content;
-    }
-
-    /**
-     * Fetch the body of the given URL with file_get_contents()
-     *
-     * @param string $url
-     * @return string
-     * @throws RdapRemoteRequestException
-     */
-    protected function fetchWithStream(string $url): string
-    {
-        $errorCode = 0;
-        $errorMessage = null;
-        set_error_handler(
-            static function (int $code, string $message) use (&$errorCode, &$errorMessage) : bool {
-                $errorCode = $code;
-                $errorMessage = $message;
-                return true;
-            },
-        );
-        $content = file_get_contents(
-            $url,
-            false,
-            stream_context_create(RdapRequestInterface::DEFAULT_STREAM_CONTEXT),
-        );
-        restore_error_handler();
-        if (!is_string($content) || $content === '') {
-            throw new RdapRemoteRequestException(
-                $errorMessage ?? sprintf('Could not get RDAP response from %s', $url),
-                $errorCode,
             );
         }
         return $content;

@@ -63,14 +63,4 @@ final class AbstractRdapServiceTest extends TestCase
 
         Ipv6Service::fromJson('{"version": "1.0"}');
     }
-
-    public function testFromUrlReportsWhyFetchingFailed(): void
-    {
-        $this->expectException(InvalidServiceDefinitionException::class);
-        $this->expectExceptionMessageMatches(
-            '~^Could not fetch protocol service URL ".+/missing\.json": .*No such file or directory$~',
-        );
-
-        Ipv6Service::fromURL(__DIR__ . '/missing.json');
-    }
 }

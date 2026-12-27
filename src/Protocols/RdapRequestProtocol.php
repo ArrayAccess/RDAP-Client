@@ -13,13 +13,9 @@ use RuntimeException;
 
 use function array_pop;
 use function explode;
-use function file_get_contents;
-use function restore_error_handler;
-use function set_error_handler;
 use function sprintf;
 use function str_contains;
 use function str_ends_with;
-use function stream_context_create;
 
 class RdapRequestProtocol implements RdapRequestInterface
 {
@@ -160,36 +156,13 @@ class RdapRequestProtocol implements RdapRequestInterface
                 $this->errorCode,
             );
         }
-        $client = $this->getProtocol()->getClient();
-        if ($client->getHttpClient() !== null) {
-            try {
-                $content = $client->fetch($this->rdapSearchURL);
-            } catch (RdapRemoteRequestException $e) {
-                $this->errorCode = $e->getCode();
-                $this->errorMessage = $e->getMessage();
-                throw $e;
-            }
-            return $this->response = $this->protocol->createResponse($content, $this);
-        }
-        set_error_handler(function (int $code, string $message, string $file, int $line): bool {
-            $this->errorCode = $code;
-            $this->errorMessage = $message;
-            return true;
-        });
-        $context = RdapRequestInterface::DEFAULT_STREAM_CONTEXT;
-        $content = file_get_contents(
-            $this->rdapSearchURL,
-            false,
-            stream_context_create(
-                $context,
-            ),
-        );
-        restore_error_handler();
-        if (!$content) {
-            throw new RdapRemoteRequestException(
-                $this->errorMessage ?? 'Could not get RDAP response',
-                $this->errorCode,
-            );
+
+        try {
+            $content = $this->getProtocol()->getClient()->fetch($this->rdapSearchURL);
+        } catch (RdapRemoteRequestException $e) {
+            $this->errorCode = $e->getCode();
+            $this->errorMessage = $e->getMessage();
+            throw $e;
         }
 
         return $this->response = $this->protocol->createResponse($content, $this);

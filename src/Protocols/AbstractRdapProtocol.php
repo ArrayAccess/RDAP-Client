@@ -46,8 +46,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     /**
      * Load the service from an IANA bootstrap URL
      *
-     * Uses the PSR-18 HTTP client and PSR-16 cache of the client when configured,
-     * otherwise falls back to {@see AbstractRdapService::fromURL()}.
+     * Uses the PSR-18 HTTP client of the client, and its PSR-16 cache when it has one.
      *
      * @template T of AbstractRdapService
      * @param class-string<T> $serviceClass
@@ -59,10 +58,6 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     protected function loadService(string $serviceClass, string $url): AbstractRdapService
     {
         $client = $this->getClient();
-        if ($client->getHttpClient() === null && $client->getCache() === null) {
-            return $serviceClass::fromURL($url);
-        }
-
         $cache = $client->getCache();
         $cacheKey = 'rdap-client.bootstrap.' . md5($url);
         $content = $cache?->get($cacheKey);

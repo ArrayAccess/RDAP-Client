@@ -62,14 +62,6 @@ interface RdapServiceInterface
     public function getPublication(): DateTimeInterface;
 
     /**
-     * Create a new instance from the given URL
-     *
-     * @param string $url
-     * @return static
-     */
-    public static function fromURL(string $url): static;
-
-    /**
      * Create a new instance from the given file
      *
      * @param string $file
