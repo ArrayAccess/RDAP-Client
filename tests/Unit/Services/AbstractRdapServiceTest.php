@@ -65,6 +65,14 @@ final class AbstractRdapServiceTest extends TestCase
         Ipv6Service::fromJson('{"version": "1.0"}');
     }
 
+    public function testFromJsonFailsOnInvalidPublicationDate(): void
+    {
+        $this->expectException(InvalidServiceDefinitionException::class);
+        $this->expectExceptionMessageIs('Publication date "yesterday at noon-ish" is not valid');
+
+        Ipv6Service::fromJson('{"version": "1.0", "description": "", "publication": "yesterday at noon-ish", "services": []}');
+    }
+
     /**
      * @return iterable<string, array{mixed}>
      */

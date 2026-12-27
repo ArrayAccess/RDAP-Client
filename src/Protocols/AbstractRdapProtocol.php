@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Protocols;
 
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\RdapServerNotFoundException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
@@ -52,9 +53,8 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
      * @param class-string<T> $serviceClass
      * @param string $url
      * @return T
-     * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException if the bootstrap file can not be fetched
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
+     * @throws RdapRemoteRequestException if the bootstrap file can not be fetched
+     * @throws InvalidServiceDefinitionException if the bootstrap file is not valid
      */
     protected function loadService(string $serviceClass, string $url): AbstractRdapService
     {
