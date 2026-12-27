@@ -28,6 +28,12 @@ The protocols send their messages to the PSR-3 logger of their client. A class i
 
 Every client fetches the bootstrap files and the RDAP responses, so `RdapClientInterface` now declares `getHttpClient()`, `getCache()` and `fetch()`, and `RdapHttpClientAwareInterface` is removed. A class implementing `RdapClientInterface` must add these methods; one implementing `RdapHttpClientAwareInterface` only has to drop it from its `implements` list.
 
+### Requests go through a PSR-18 client only
+
+`Client` requires a PSR-18 HTTP client as its first argument, and a PSR-17 request factory unless the HTTP client is one: `new Client()` becomes, for instance, `new Client(new Symfony\Component\HttpClient\Psr18Client())`, and the README shows other clients. `RdapClientInterface::getHttpClient()` never returns `null`.
+
+The `file_get_contents()` fallback is removed, with `RdapRequestInterface::DEFAULT_STREAM_CONTEXT`, and so is the cache of the IANA bootstrap files in the system temporary directory: give the client a PSR-16 cache to keep them from one client to the next. `fromURL()` is removed from `RdapServiceInterface` and the services; read a local bootstrap file with `fromFile()`, or pass the content of one to `fromJson()`.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

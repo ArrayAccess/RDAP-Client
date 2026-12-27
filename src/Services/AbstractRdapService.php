@@ -7,7 +7,6 @@ namespace ArrayAccess\RdapClient\Services;
 use ArrayAccess\RdapClient\Exceptions\FileNotFoundException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
-use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -19,32 +18,16 @@ use function array_search;
 use function array_unique;
 use function array_unshift;
 use function array_values;
-use function dirname;
-use function error_clear_last;
-use function file_exists;
 use function file_get_contents;
-use function file_put_contents;
-use function filemtime;
 use function is_array;
-use function is_dir;
 use function is_file;
 use function is_readable;
 use function is_string;
-use function is_writable;
 use function json_decode;
-use function md5;
 use function min;
-use function mkdir;
-use function preg_match;
-use function restore_error_handler;
 use function rtrim;
-use function set_error_handler;
 use function sprintf;
 use function str_starts_with;
-use function stream_context_create;
-use function sys_get_temp_dir;
-use function time;
-use function unlink;
 
 abstract class AbstractRdapService implements RdapServiceInterface
 {
@@ -67,11 +50,6 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @var array<int, array<array-key, array<array-key, string>>> $services The services
      */
     protected array $services = [];
-
-    /**
-     * @var string|null $tempDir The temporary directory
-     */
-    private static ?string $tempDir = null;
 
     /**
      * @var int<60, 604800> $cacheExpirations The cache expiration time
@@ -344,89 +322,6 @@ abstract class AbstractRdapService implements RdapServiceInterface
     }
 
     /**
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
-     */
-    public static function fromURL(string $url): static
-    {
-        $fileCache = null;
-        $isUseHttp = preg_match('~https?://~i', $url);
-        if ($isUseHttp) {
-            self::$tempDir ??= sys_get_temp_dir();
-            if (is_dir(self::$tempDir) && is_writable(self::$tempDir)) {
-                $rdapDir = self::$tempDir . '/rdap-php';
-                if (!file_exists($rdapDir)) {
-                    set_error_handler(static function (int $code, string $message, string $file, int $line): bool {
-                        error_clear_last();
-                        return true;
-                    });
-                    mkdir($rdapDir, 0755, true);
-                    restore_error_handler();
-                }
-                $fileCache = $rdapDir . '/rdap-' . md5($url) . '.json';
-                if (is_file($fileCache)
-                    && is_readable($fileCache)
-                    && (filemtime($fileCache) + self::cacheExpirations()) > time()
-                ) {
-                    $data = file_get_contents($fileCache);
-                    $data = is_string($data)
-                        ? json_decode($data, true)
-                        : null;
-                    if (is_array($data)
-                        && is_string($data['version'] ?? null)
-                        && is_string($data['description'] ?? null)
-                        && is_string($data['publication'] ?? null)
-                        && is_array($data['services'] ?? null)
-                    ) {
-                        // @phpstan-ignore-next-line
-                        return new static(
-                            $data['version'],
-                            $data['description'],
-                            $data['publication'],
-                            $data['services'],
-                        );
-                    }
-                    $isWritable = is_writable($fileCache);
-                    if ($isWritable) {
-                        unlink($fileCache);
-                    }
-                }
-                $fileCache = ($isWritable ?? true) === true
-                && is_writable(dirname($fileCache)) ? $fileCache : null;
-            }
-        }
-        $errorMessage = null;
-        set_error_handler(static function (int $code, string $message) use (&$errorMessage) : bool {
-            $errorMessage ??= $message;
-            error_clear_last();
-            return true;
-        });
-        $content = file_get_contents(
-            $url,
-            false,
-            $isUseHttp ? stream_context_create(
-                RdapRequestInterface::DEFAULT_STREAM_CONTEXT,
-            ) : null,
-        );
-        restore_error_handler();
-        if (!is_string($content)) {
-            throw new InvalidServiceDefinitionException(
-                sprintf(
-                    'Could not fetch protocol service URL "%s": %s',
-                    $url,
-                    $errorMessage ?? 'unknown error',
-                ),
-            );
-        }
-
-        $service = static::fromJson($content, $url);
-        if ($fileCache) {
-            file_put_contents($fileCache, $content);
-        }
-        return $service;
-    }
-
-    /**
      * Create a new instance from the content of an IANA bootstrap file
      *
      * @param string $json
@@ -459,6 +354,12 @@ abstract class AbstractRdapService implements RdapServiceInterface
     }
 
     /**
+     * Create a new instance from a local IANA bootstrap file
+     *
+     * @param string $file
+     * @return static
+     * @throws FileNotFoundException if the file does not exist
+     * @throws InvalidServiceDefinitionException if the file can not be read or is not a valid bootstrap file
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
@@ -467,6 +368,14 @@ abstract class AbstractRdapService implements RdapServiceInterface
         if (!is_file($file)) {
             throw new FileNotFoundException($file);
         }
-        return self::fromURL($file);
+
+        $content = is_readable($file) ? file_get_contents($file) : false;
+        if (!is_string($content)) {
+            throw new InvalidServiceDefinitionException(
+                sprintf('Could not read protocol service file "%s"', $file),
+            );
+        }
+
+        return static::fromJson($content, $file);
     }
 }

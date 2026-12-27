@@ -26,14 +26,14 @@ interface RdapClientInterface
     /**
      * Get the PSR-18 HTTP client
      *
-     * @return ClientInterface|null null when the built-in stream wrapper is used
+     * @return ClientInterface
      */
-    public function getHttpClient(): ?ClientInterface;
+    public function getHttpClient(): ClientInterface;
 
     /**
      * Get the PSR-16 cache used for the IANA bootstrap files
      *
-     * @return CacheInterface|null null when the built-in temporary file cache is used
+     * @return CacheInterface|null null when the bootstrap files are not cached
      */
     public function getCache(): ?CacheInterface;
 

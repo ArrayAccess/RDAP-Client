@@ -14,9 +14,14 @@ use ArrayAccess\RdapClient\Protocols\DomainProtocol;
 use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
 use ArrayAccess\RdapClient\Protocols\IPv6Protocol;
 use ArrayAccess\RdapClient\Protocols\NsProtocol;
+use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
+use InvalidArgumentException;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
 
 #[CoversClass(Client::class)]
 final class ClientTest extends TestCase
@@ -69,7 +74,7 @@ final class ClientTest extends TestCase
     #[DataProvider('targets')]
     public function testGuessType(string $target, ?array $expected): void
     {
-        self::assertSame($expected, new Client()->guessType($target));
+        self::assertSame($expected, self::client()->guessType($target));
     }
 
     /**
@@ -92,11 +97,29 @@ final class ClientTest extends TestCase
     #[DataProvider('protocols')]
     public function testGetProtocol(string $type, string $expected): void
     {
-        $client = new Client();
+        $client = self::client();
 
         self::assertTrue($client->hasProtocol(strtolower($type)));
         self::assertInstanceOf($expected, $client->getProtocol($type));
         self::assertSame($client->getProtocol($type), $client->getProtocol($type));
+    }
+
+    public function testConstructorFailsWithoutRequestFactory(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('A PSR-17 request factory is required when the PSR-18 HTTP client is not one');
+
+        new Client(self::createStub(ClientInterface::class));
+    }
+
+    public function testHttpClientThatIsARequestFactoryIsUsedAsOne(): void
+    {
+        $httpClient = self::createStubForIntersectionOfInterfaces([ClientInterface::class, RequestFactoryInterface::class]);
+
+        $client = new Client($httpClient);
+
+        self::assertSame($httpClient, $client->getHttpClient());
+        self::assertSame($httpClient, $client->getRequestFactory());
     }
 
     public function testRequestFailsOnTargetItCanNotGuess(): void
@@ -104,12 +127,12 @@ final class ClientTest extends TestCase
         $this->expectException(InvalidTargetException::class);
         $this->expectExceptionMessageIs('Target 999.1.1.1 is not valid');
 
-        new Client()->request('999.1.1.1');
+        self::client()->request('999.1.1.1');
     }
 
     public function testGetProtocolFailsOnUnknownType(): void
     {
-        $client = new Client();
+        $client = self::client();
 
         self::assertFalse($client->hasProtocol('whois'));
         $this->expectException(UnsupportedProtocolException::class);
@@ -120,7 +143,7 @@ final class ClientTest extends TestCase
 
     public function testSetProtocolReplacesTheProtocolOfItsType(): void
     {
-        $client = new Client();
+        $client = self::client();
         $protocol = new IPv4Protocol($client);
 
         $client->setProtocol($protocol);
@@ -134,6 +157,14 @@ final class ClientTest extends TestCase
 
         $this->expectException(InvalidServiceDefinitionException::class);
 
-        new Client()->setProtocol($protocol);
+        self::client()->setProtocol($protocol);
+    }
+
+    /**
+     * Creates a client whose HTTP client fails on any request
+     */
+    private static function client(): Client
+    {
+        return new Client(new FixtureHttpClient(), new Psr17Factory());
     }
 }

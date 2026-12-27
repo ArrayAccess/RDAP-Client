@@ -7,6 +7,8 @@ namespace ArrayAccess\RdapClient\Tests\Unit\Protocols;
 use ArrayAccess\RdapClient\Client;
 use ArrayAccess\RdapClient\Protocols\AbstractIPProtocol;
 use ArrayAccess\RdapClient\Tests\Double\ArrayLogger;
+use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,7 +30,7 @@ final class AbstractIPProtocolTest extends TestCase
     public function testNetworkOffItsBoundaryIsLogged(string $target, string $canonical): void
     {
         $logger = new ArrayLogger();
-        $client = new Client();
+        $client = self::client();
         $client->setLogger($logger);
 
         self::assertSame($canonical, $client->request($target)?->getTarget());
@@ -57,7 +59,7 @@ final class AbstractIPProtocolTest extends TestCase
     public function testTargetOnItsBoundaryIsNotLogged(string $target, string $canonical): void
     {
         $logger = new ArrayLogger();
-        $client = new Client();
+        $client = self::client();
         $client->setLogger($logger);
 
         self::assertSame($canonical, $client->request($target)?->getTarget());
@@ -68,13 +70,21 @@ final class AbstractIPProtocolTest extends TestCase
     {
         $logger = new ArrayLogger();
 
-        new Client(logger: $logger)->ipv4('194.167.137.5/16');
+        new Client(new FixtureHttpClient(), new Psr17Factory(), logger: $logger)->ipv4('194.167.137.5/16');
 
         self::assertCount(1, $logger->getRecords());
     }
 
     public function testNothingIsLoggedWithoutLogger(): void
     {
-        self::assertSame('194.167.0.0/16', new Client()->ipv4('194.167.137.5/16')?->getTarget());
+        self::assertSame('194.167.0.0/16', self::client()->ipv4('194.167.137.5/16')?->getTarget());
+    }
+
+    /**
+     * Creates a client whose HTTP client fails on any request
+     */
+    private static function client(): Client
+    {
+        return new Client(new FixtureHttpClient(), new Psr17Factory());
     }
 }

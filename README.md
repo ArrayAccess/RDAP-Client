@@ -7,6 +7,7 @@ RDAP Client For PHP (Formerly Whois via http protocol)
 - php `8.4` or later
 - `ext-json`
 - `ext-intl`
+- a [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client and a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, such as `symfony/http-client` or `guzzlehttp/guzzle` (see [HTTP client and cache](#http-client-and-cache))
 
 ### IETF RDAP Reference
 
@@ -56,7 +57,7 @@ use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
 use ArrayAccess\RdapClient\Protocols\IPv6Protocol;
 use ArrayAccess\RdapClient\Protocols\NsProtocol;
 
-$client = new Client();
+$client = new Client($httpClient); // any PSR-18 client, see "HTTP client and cache" below
 /**
  * @var RdapRequestInterface<string, DomainProtocol> $request
  */
@@ -115,11 +116,11 @@ $response = $newRequest->getResponse();
 
 See [Response/Definitions](src/Response/Definitions) for more details about code
 
-### Using your own HTTP client and cache
+### HTTP client and cache
 
-By default, requests are made with `file_get_contents()` and the IANA bootstrap files are cached in the system temporary directory.
+The client sends every request, for the IANA bootstrap files and for the RDAP queries, through the [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client it is given, so timeouts, proxies, retries, redirects and logging follow your application's configuration. It also needs a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, unless the HTTP client is one.
 
-The client optionally accepts a [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client, a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory and a [PSR-16](https://www.php-fig.org/psr/psr-16/) cache. The HTTP client is used for both the bootstrap files and the RDAP queries, so timeouts, proxies, retries and logging follow your application's configuration. The cache stores the bootstrap files for `AbstractRdapService::cacheExpirations()` seconds.
+An optional [PSR-16](https://www.php-fig.org/psr/psr-16/) cache stores the bootstrap files for `AbstractRdapService::cacheExpirations()` seconds. Without it, each client fetches each bootstrap file it needs once.
 
 ```php
 use ArrayAccess\RdapClient\Client;
@@ -133,8 +134,11 @@ $httpClient = new Psr18Client(HttpClient::create(['timeout' => 5]));
 $cache = new Psr16Cache(new FilesystemAdapter());
 $client = new Client($httpClient, null, $cache);
 
-// any PSR-18 client works, e.g. Guzzle with a PSR-17 factory
+// Guzzle, with its PSR-17 factory
 $client = new Client(new \GuzzleHttp\Client(['timeout' => 5]), new \GuzzleHttp\Psr7\HttpFactory());
+
+// whatever PSR-18 client is installed, found by php-http/discovery, which you require yourself
+$client = new Client(new \Http\Discovery\Psr18Client());
 ```
 
 ### Logging
