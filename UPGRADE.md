@@ -74,6 +74,10 @@ A subclass of `AbstractObjectiveClassNameDataDefinition` implements `getExpected
 
 The constructor of `Response\Data\Definitions\PublicIdsDefinitions` takes `RdapResponseDataNamedInterface` data only, as each data is kept under its name.
 
+### Each bootstrap service implements `fromJson()`
+
+`AbstractRdapService::fromJson()` is abstract, as it could not build the abstract class itself: a service extending `AbstractRdapService` implements it, usually as `return new static(...self::decodeBootstrap($json, $source));`.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

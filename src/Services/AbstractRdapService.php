@@ -347,7 +347,17 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
-    public static function fromJson(string $json, string $source = 'JSON'): static
+    abstract public static function fromJson(string $json, string $source = 'JSON'): static;
+
+    /**
+     * Decode the content of an IANA bootstrap file into the arguments of the constructor
+     *
+     * @param string $json
+     * @param string $source The URL or file the content came from, used in the exception message
+     * @return array{string, string, string, array<array-key, mixed>}
+     * @throws InvalidServiceDefinitionException if the content is not a valid bootstrap file
+     */
+    protected static function decodeBootstrap(string $json, string $source): array
     {
         $data = json_decode($json, true);
         if (!is_array($data)
@@ -360,12 +370,12 @@ abstract class AbstractRdapService implements RdapServiceInterface
                 sprintf('Protocol service URL "%s" return invalid data', $source),
             );
         }
-        return new static(
+        return [
             $data['version'],
             $data['description'],
             $data['publication'],
             $data['services'],
-        );
+        ];
     }
 
     /**

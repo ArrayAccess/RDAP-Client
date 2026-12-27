@@ -66,4 +66,12 @@ class Ipv4Service extends AbstractIpService
     {
         return IPUtils::isIPv4($target);
     }
+
+    /**
+     * @inheritDoc
+     */
+    public static function fromJson(string $json, string $source = 'JSON'): static
+    {
+        return new static(...self::decodeBootstrap($json, $source));
+    }
 }
