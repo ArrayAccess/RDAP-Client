@@ -6,46 +6,43 @@ namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Data\ObjectClassName;
+use ArrayAccess\RdapClient\Response\ObjectClass;
 
+/**
+ * Base of the objects found in a list, whose class name is known from the list they are found in
+ */
 abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName
 {
     /**
+     * Constructor
+     *
+     * The object class name given by the response is kept as is, and the expected one is used only when it is missing.
+     *
      * @param RdapResponseDataNamedInterface ...$values
      */
     public function __construct(
         RdapResponseDataNamedInterface ...$values,
     ) {
-        $object = $this->getObjectClassName();
-        foreach ($values as $val) {
-            $this->values[$val->getName()] = $val;
-        }
-        if (!isset($this->values[$object->getName()])
-            || $object->getName() !== $this->values['objectClassName']->getName()
-        ) {
-            $this->values[$object->getName()] = $object;
+        $this->values['objectClassName'] = new ObjectClassName($this->getExpectedObjectClass()->value);
+        foreach ($values as $value) {
+            $this->values[$value->getName()] = $value;
         }
     }
 
     /**
-     * @return ObjectClassName
+     * Get the object class the list expects
+     *
+     * @return ObjectClass
      */
-    abstract public function getObjectClassName(): ObjectClassName;
+    abstract protected function getExpectedObjectClass(): ObjectClass;
 
     /**
-     * @return array<array-key, mixed>
+     * Get the object class name, as given by the response or else as expected
+     *
+     * @return ObjectClassName
      */
-    public function getPlainData(): array
+    public function getObjectClassName(): ObjectClassName
     {
-        $values = [
-            $this->getObjectClassName()->getName() => $this->getObjectClassName()->getPlainData(),
-        ];
-        foreach ($this->getValues() as $value) {
-            $name = $value->getName();
-            if ($name === null) {
-                $values[] = $value->getPlainData();
-            }
-            $values[$name] = $value->getPlainData();
-        }
-        return $values;
+        return $this->values['objectClassName'];
     }
 }
