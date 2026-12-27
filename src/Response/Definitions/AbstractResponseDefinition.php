@@ -94,12 +94,10 @@ use function array_shift;
 use function array_values;
 use function get_object_vars;
 use function gettype;
-use function in_array;
 use function is_array;
 use function is_string;
 use function json_decode;
 use function json_encode;
-use function property_exists;
 use function sprintf;
 
 use const JSON_UNESCAPED_SLASHES;
@@ -207,13 +205,58 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 );
             }
 
-            $data = $this->createObject($key, $item, 0);
-            if (property_exists($this, $key)
-                && !in_array($key, ['relatedRequest', 'rdapConformanceData', 'rdapResponseObject'], true)
-            ) {
-                $this->$key = $data; // @phpstan-ignore property.dynamicName (fills the declared property named after the key)
-            }
+            $this->fill($key, $this->createObject($key, $item, 0));
         }
+    }
+
+    /**
+     * Fill the property named after a key of the response with the data built from it
+     *
+     * A subclass with properties of its own fills them, then hands the other keys to its parent.
+     *
+     * @param string $key
+     * @param RdapResponseDataInterface $data
+     * @return void
+     * @throws InvalidDataTypeException if the data is not of the type of the property
+     */
+    protected function fill(string $key, RdapResponseDataInterface $data): void
+    {
+        match ($key) {
+            'rdapConformance' => $this->rdapConformance = self::expect($data, RdapConformance::class),
+            'objectClassName' => $this->objectClassName = self::expect($data, ObjectClassName::class),
+            'errorCode' => $this->errorCode = self::expect($data, ErrorCode::class),
+            'title' => $this->title = self::expect($data, Title::class),
+            'description' => $this->description = self::expect($data, Description::class),
+            'notices' => $this->notices = self::expect($data, Notices::class),
+            'lang' => $this->lang = self::expect($data, Lang::class),
+            'status' => $this->status = self::expect($data, Status::class),
+            'links' => $this->links = self::expect($data, Links::class),
+            'events' => $this->events = self::expect($data, Events::class),
+            'handle' => $this->handle = self::expect($data, Handle::class),
+            'entities' => $this->entities = self::expect($data, Entities::class),
+            'name' => $this->name = self::expect($data, Name::class),
+            default => null,
+        };
+    }
+
+    /**
+     * Check that the data built from a key of the response is of the type of its property
+     *
+     * @template T of RdapResponseDataInterface
+     * @param RdapResponseDataInterface $data
+     * @param class-string<T> $class
+     * @return T
+     * @throws InvalidDataTypeException if the data is not an instance of the class
+     */
+    protected static function expect(RdapResponseDataInterface $data, string $class): RdapResponseDataInterface
+    {
+        if (!$data instanceof $class) {
+            throw new InvalidDataTypeException(
+                sprintf('Data of "%s" must be %s, %s given', $data->getName() ?? '', $class, $data::class),
+            );
+        }
+
+        return $data;
     }
 
     /**
@@ -919,7 +962,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function __get(string $name): mixed
     {
-        return property_exists($this, $name) ? $this->{$name} : null; // @phpstan-ignore property.dynamicName (reads the declared property of that name)
+        return get_object_vars($this)[$name] ?? null;
     }
 
     /**
