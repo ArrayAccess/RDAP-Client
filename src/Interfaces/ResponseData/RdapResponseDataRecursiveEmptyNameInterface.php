@@ -8,9 +8,9 @@ interface RdapResponseDataRecursiveEmptyNameInterface extends RdapResponseDataRe
 {
     /**
      * @inheritDoc
-     * @return void
+     * @return null
      */
-    public function getName(): void;
+    public function getName(): null;
 
     /**
      * @return RdapResponseDataInterface|array<array-key, mixed>

@@ -24,7 +24,7 @@ interface RdapServiceInterface
      *
      * @param string $version
      */
-    public function setVersion(string $version); // @phpstan-ignore-line
+    public function setVersion(string $version): void;
 
     /**
      * Get the version
@@ -52,7 +52,7 @@ interface RdapServiceInterface
      *
      * @param DateTimeInterface $publication
      */
-    public function setPublication(DateTimeInterface $publication); // @phpstan-ignore-line
+    public function setPublication(DateTimeInterface $publication): void;
 
     /**
      * Get the publication date
@@ -82,7 +82,7 @@ interface RdapServiceInterface
      * @param string $rdapURL
      * @param string ...$target
      */
-    public function prepend(string $rdapURL, string ...$target); // @phpstan-ignore-line
+    public function prepend(string $rdapURL, string ...$target): void;
 
     /**
      * Append the given definition
@@ -90,14 +90,14 @@ interface RdapServiceInterface
      * @param string $rdapURL
      * @param string ...$target
      */
-    public function append(string $rdapURL, string ...$target); // @phpstan-ignore-line
+    public function append(string $rdapURL, string ...$target): void;
 
     /**
      * Remove the given definition
      *
      * @param string $definition
      */
-    public function remove(string $definition); // @phpstan-ignore-line
+    public function remove(string $definition): void;
 
     /**
      * Get RDAP URL for the given target

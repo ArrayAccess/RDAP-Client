@@ -24,7 +24,10 @@ class EmptyObject implements RdapResponseDataInterface
         return false;
     }
 
-    public function getName(): void {}
+    public function getName(): null
+    {
+        return null;
+    }
 
     public function getValues(): object
     {
