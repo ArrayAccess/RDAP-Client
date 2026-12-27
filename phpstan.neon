@@ -12,3 +12,6 @@ parameters:
     - tools
     - resources
   tmpDir: .phpstan-tmp
+  checkBenevolentUnionTypes: true
+  checkMissingCallableSignature: true
+  reportPossiblyNonexistentConstantArrayOffset: true
