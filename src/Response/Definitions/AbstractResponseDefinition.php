@@ -778,7 +778,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getRdapConformance(): ?RdapConformance
     {
-        return $this->rdapConformance ?? null;
+        return $this->rdapConformance;
     }
 
     /**
@@ -794,7 +794,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getObjectClassName(): ?ObjectClassName
     {
-        return $this->objectClassName ?? null;
+        return $this->objectClassName;
     }
 
     /**
@@ -802,7 +802,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getErrorCode(): ?ErrorCode
     {
-        return $this->errorCode ?? null;
+        return $this->errorCode;
     }
 
     /**
@@ -810,7 +810,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getTitle(): ?Title
     {
-        return $this->title ?? null;
+        return $this->title;
     }
 
     /**
@@ -818,7 +818,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getStatus(): ?Status
     {
-        return $this->status ?? null;
+        return $this->status;
     }
 
     /**
@@ -826,7 +826,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getDescription(): ?Description
     {
-        return $this->description ?? null;
+        return $this->description;
     }
 
     /**
@@ -834,7 +834,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getLang(): ?Lang
     {
-        return $this->lang ?? null;
+        return $this->lang;
     }
 
     /**
@@ -842,7 +842,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getNotices(): ?Notices
     {
-        return $this->notices ?? null;
+        return $this->notices;
     }
 
     /**
@@ -850,7 +850,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getLinks(): ?Links
     {
-        return $this->links ?? null;
+        return $this->links;
     }
 
     /**
@@ -858,7 +858,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getHandle(): ?Handle
     {
-        return $this->handle ?? null;
+        return $this->handle;
     }
 
     /**
@@ -866,7 +866,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getEvents(): ?Events
     {
-        return $this->events ?? null;
+        return $this->events;
     }
 
     /**
@@ -874,7 +874,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getEntities(): ?Entities
     {
-        return $this->entities ?? null;
+        return $this->entities;
     }
 
     /**
@@ -882,7 +882,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function getName(): ?Name
     {
-        return $this->name ?? null;
+        return $this->name;
     }
 
     /**
@@ -974,7 +974,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             if ($key === 'rdapConformanceData') {
                 continue;
             }
-            if ($value instanceof RdapResponseDataInterface) {
+            if ($value instanceof RdapResponseDataNamedInterface) {
                 $data[$value->getName()] = $value;
             }
         }
