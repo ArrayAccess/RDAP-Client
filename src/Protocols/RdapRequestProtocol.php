@@ -6,7 +6,6 @@ namespace ArrayAccess\RdapClient\Protocols;
 
 use ArrayAccess\RdapClient\Exceptions\MismatchProtocolBehaviorException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
-use ArrayAccess\RdapClient\Interfaces\RdapHttpClientAwareInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
@@ -162,7 +161,7 @@ class RdapRequestProtocol implements RdapRequestInterface
             );
         }
         $client = $this->getProtocol()->getClient();
-        if ($client instanceof RdapHttpClientAwareInterface && $client->getHttpClient() !== null) {
+        if ($client->getHttpClient() !== null) {
             try {
                 $content = $client->fetch($this->rdapSearchURL);
             } catch (RdapRemoteRequestException $e) {
