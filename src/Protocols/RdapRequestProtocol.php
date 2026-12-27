@@ -145,7 +145,7 @@ class RdapRequestProtocol implements RdapRequestInterface
         }
 
         $this->rdapSearchURL ??= $this->getProtocol()->getFindURL($this->getTarget());
-        if ($this->rdapSearchURL === null || $this->rdapSearchURL === '') {
+        if ($this->rdapSearchURL === '') {
             throw new RuntimeException(
                 sprintf('Could not get Rdap URL for %s', $this->getTarget()),
             );

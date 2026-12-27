@@ -121,7 +121,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     /**
      * @inheritDoc
      */
-    public function find(string $target): ?RdapRequestInterface
+    public function find(string $target): RdapRequestInterface
     {
         return new RdapRequestProtocol($target, $this);
     }

@@ -33,7 +33,7 @@ final class AbstractIPProtocolTest extends TestCase
         $client = self::client();
         $client->setLogger($logger);
 
-        self::assertSame($canonical, $client->request($target)?->getTarget());
+        self::assertSame($canonical, $client->request($target)->getTarget());
         self::assertSame(
             [[
                 'level' => LogLevel::WARNING,
@@ -62,7 +62,7 @@ final class AbstractIPProtocolTest extends TestCase
         $client = self::client();
         $client->setLogger($logger);
 
-        self::assertSame($canonical, $client->request($target)?->getTarget());
+        self::assertSame($canonical, $client->request($target)->getTarget());
         self::assertSame([], $logger->getRecords());
     }
 
@@ -77,7 +77,7 @@ final class AbstractIPProtocolTest extends TestCase
 
     public function testNothingIsLoggedWithoutLogger(): void
     {
-        self::assertSame('194.167.0.0/16', self::client()->ipv4('194.167.137.5/16')?->getTarget());
+        self::assertSame('194.167.0.0/16', self::client()->ipv4('194.167.137.5/16')->getTarget());
     }
 
     /**
