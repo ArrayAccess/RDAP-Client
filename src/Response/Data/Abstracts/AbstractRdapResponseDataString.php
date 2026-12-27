@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
-use Stringable;
 
 use function explode;
 use function ucfirst;
@@ -25,14 +23,13 @@ abstract class AbstractRdapResponseDataString implements
     protected string $name;
 
     /**
-     * @var string|Stringable|null $values The values of the class
+     * Constructor
+     *
+     * @param string $values The value of the data
      */
-    protected string|Stringable|null $values = null;
-
-    /**
-     * @var bool $nullable The nullable of the class
-     */
-    protected bool $nullable = true;
+    public function __construct(
+        protected string $values,
+    ) {}
 
     /**
      * @inheritDoc
@@ -55,58 +52,42 @@ abstract class AbstractRdapResponseDataString implements
     }
 
     /**
-     * @return string|Stringable|null
+     * @inheritDoc
      */
-    public function getValues(): string|Stringable|null
+    public function getValues(): string
     {
         return $this->values;
     }
 
     /**
      * @inheritDoc
-     * @return ?string
      */
-    public function getStringData(): ?string
+    public function getStringData(): string
     {
-        $data = $this->getValues();
-        return $data === null && $this->isNullable()
-            ? $data
-            : (string) $data;
-    }
-
-    /**
-     * @return bool
-     */
-    public function isNullable(): bool
-    {
-        return $this->nullable;
+        return $this->values;
     }
 
     /**
      * @inheritDoc
-     * @return Stringable|string|null
      */
-    public function jsonSerialize(): Stringable|string|null
+    public function jsonSerialize(): string
     {
-        return $this->getStringData();
+        return $this->values;
     }
 
     /**
      * @inheritDoc
-     * @return string
      */
     public function __toString(): string
     {
-        return (string) $this->getStringData();
+        return $this->values;
     }
 
     /**
-     * @return mixed
+     * @inheritDoc
      */
-    public function getPlainData(): mixed
+    public function getPlainData(): string
     {
-        return $this->values instanceof RdapResponseDataInterface
-            ? $this->values->getPlainData()
-            : $this->values;
+        return $this->values;
     }
 }

@@ -112,7 +112,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     protected ?RdapConformance $rdapConformance = null;
 
     /**
-     * @var ObjectClassName<string>|null $objectClassName The object class name
+     * @var ObjectClassName|null $objectClassName The object class name
      */
     protected ?ObjectClassName $objectClassName = null;
 
@@ -791,7 +791,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     }
 
     /**
-     * @return ObjectClassName<string>|null
+     * @return ObjectClassName|null
      */
     public function getObjectClassName(): ?ObjectClassName
     {

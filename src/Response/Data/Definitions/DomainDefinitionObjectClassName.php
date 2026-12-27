@@ -7,13 +7,10 @@ namespace ArrayAccess\RdapClient\Response\Data\Definitions;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractObjectiveClassNameDataDefinition;
 use ArrayAccess\RdapClient\Response\Data\ObjectClassName;
 
-/**
- * @template-extends AbstractObjectiveClassNameDataDefinition<"domain">
- */
 class DomainDefinitionObjectClassName extends AbstractObjectiveClassNameDataDefinition
 {
     /**
-     * @return ObjectClassName<"domain">
+     * @return ObjectClassName
      */
     public function getObjectClassName(): ObjectClassName
     {

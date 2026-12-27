@@ -19,7 +19,7 @@ class UnnamedRecursiveArrayEmptyNameData extends AbstractRdapResponseDataRecursi
                 $this->values[] = $item;
                 continue;
             }
-            $this->values[] = new UnnamedStringData($item);
+            $this->values[] = new UnnamedStringData((string) $item);
         }
     }
 
