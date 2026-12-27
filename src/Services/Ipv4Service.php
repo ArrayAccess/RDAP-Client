@@ -43,14 +43,18 @@ class Ipv4Service extends AbstractIpService
             return $this;
         }
         $this->addedRecovered = true;
-        /** @var array<string, array<string>> $recovered */
         $recovered = require dirname(__DIR__, 2) . '/resources/recovered-ipv4.php';
-        foreach ($recovered as $target => $ips) {
-            $offset = $this->getOffset($target);
-            if ($offset === null) {
+        foreach (is_array($recovered) ? $recovered : [] as $target => $ips) {
+            if (!is_string($target) || !self::isArrayOfStrings($ips)) {
                 continue;
             }
-            $this->services[$offset][0] = array_merge($ips, $this->services[$offset][0]);
+
+            $offset = $this->getOffset($target);
+            if ($offset === null || !isset($this->services[$offset])) {
+                continue;
+            }
+
+            $this->services[$offset][0] = array_merge(array_values($ips), $this->services[$offset][0]);
         }
         return $this;
     }

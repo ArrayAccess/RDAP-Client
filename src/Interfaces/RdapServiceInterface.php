@@ -72,7 +72,7 @@ interface RdapServiceInterface
     /**
      * Get the services
      *
-     * @return array<int, array<array-key, array<array-key, string>>> $services The services
+     * @return list<array{list<string>, list<string>}> The services, each a list of targets and a list of RDAP URLs
      */
     public function getServices(): array;
 

@@ -119,7 +119,7 @@ final class ClientTest extends TestCase
         } catch (RdapResponseException $exception) {
             self::assertSame(404, $exception->getCode());
             self::assertSame('Not Found - Requested object not found', $exception->getMessage());
-            self::assertSame(404, $exception->getResponse()['errorCode']);
+            self::assertSame(404, $exception->getResponse()['errorCode'] ?? null);
             self::assertSame(404, $exception->getStatusCode());
             self::assertNull($exception->getRetryAfter());
         }

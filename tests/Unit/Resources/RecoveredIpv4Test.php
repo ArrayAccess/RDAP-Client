@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 use function array_keys;
-use function explode;
 use function file_get_contents;
 use function ip2long;
 use function json_decode;
@@ -53,7 +52,10 @@ final class RecoveredIpv4Test extends TestCase
 
         foreach (self::blocks() as $cidrs) {
             foreach ($cidrs as $cidr) {
-                [$address, $prefix] = explode('/', $cidr);
+                $slash = strpos($cidr, '/');
+                self::assertIsInt($slash);
+                $address = substr($cidr, 0, $slash);
+                $prefix = substr($cidr, $slash + 1);
                 $start = ip2long($address);
                 $size = 2 ** (32 - (int) $prefix);
 

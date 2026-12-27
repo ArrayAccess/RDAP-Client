@@ -13,7 +13,6 @@ use DateTimeInterface;
 use DateTimeZone;
 
 use function array_merge;
-use function array_search;
 use function array_unique;
 use function array_unshift;
 use function array_values;
@@ -51,7 +50,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
     protected string $description;
 
     /**
-     * @var array<int, array<array-key, array<array-key, string>>> $services The services
+     * @var list<array{list<string>, list<string>}> $services The services, each a list of targets and a list of RDAP URLs
      */
     protected array $services = [];
 
@@ -145,7 +144,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
                     );
                 }
             }
-            $serviceArray[] = [$service[0], $service[1]];
+            $serviceArray[] = [array_values($service[0]), array_values($service[1])];
         }
         $this->services = $serviceArray;
     }
@@ -157,7 +156,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @return bool
      * @phpstan-assert-if-true array<array-key, string> $value
      */
-    private static function isArrayOfStrings(mixed $value): bool
+    protected static function isArrayOfStrings(mixed $value): bool
     {
         if (!is_array($value)) {
             return false;
@@ -242,8 +241,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
             return;
         }
         if ($offset !== null && isset($this->services[$offset])) {
-            $this->services[$offset][0] = array_merge($targets, $this->services[$offset][0]);
-            $this->services[$offset][0] = array_values(array_unique($this->services[$offset][0]));
+            $this->services[$offset][0] = array_values(array_unique(array_merge($targets, $this->services[$offset][0])));
             return;
         }
         array_unshift($this->services, [$targets, [$rdapURL]]);
@@ -260,8 +258,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
             return;
         }
         if ($offset !== null && isset($this->services[$offset])) {
-            $this->services[$offset][0] = array_merge($this->services[$offset][0], $targets);
-            $this->services[$offset][0] = array_values(array_unique($this->services[$offset][0]));
+            $this->services[$offset][0] = array_values(array_unique(array_merge($this->services[$offset][0], $targets)));
             return;
         }
         $this->services[] = [$targets, [$rdapURL]];
@@ -272,19 +269,20 @@ abstract class AbstractRdapService implements RdapServiceInterface
      */
     public function remove(string $definition): void
     {
-        foreach ($this->services as $key => $service) {
-            $offset = array_search($definition, $service[0], true);
-            if ($offset === false) {
+        $services = [];
+        foreach ($this->services as $service) {
+            if (!in_array($definition, $service[0], true)) {
+                $services[] = $service;
                 continue;
             }
-            unset($this->services[$key][0][$offset]);
-            if ($this->services[$key][0] === []) {
-                unset($this->services[$key]);
-                continue;
+
+            $targets = array_values(array_diff($service[0], [$definition]));
+            if ($targets !== []) {
+                $services[] = [$targets, $service[1]];
             }
-            $this->services[$key][0] = array_values($this->services[$key][0]);
         }
-        $this->services = array_values($this->services);
+
+        $this->services = $services;
     }
 
     /**
