@@ -52,6 +52,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
      * @param class-string<T> $serviceClass
      * @param string $url
      * @return T
+     * @throws \ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException if the bootstrap file can not be fetched
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */

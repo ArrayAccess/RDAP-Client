@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
 
-use RuntimeException;
+use Psr\Http\Message\ResponseInterface;
 
 use function array_filter;
 use function implode;
@@ -17,9 +17,10 @@ use function is_string;
  * The exception message is assembled from the `title` and `description`
  * properties supplied by the server.  The exception code contains the
  * numeric `errorCode` value.  The full decoded response is available via
- * {@see getResponse()}.
+ * {@see getResponse()}, and the HTTP response, when there is one, via
+ * {@see getHttpResponse()}.
  */
-class RdapResponseException extends RuntimeException
+class RdapResponseException extends RdapRemoteRequestException
 {
     /**
      * Construct from a previously prepared message.
@@ -30,6 +31,7 @@ class RdapResponseException extends RuntimeException
      * @param int                     $code     errorCode from the payload
      * @param array<string, mixed>    $response original decoded response
      * @param \Throwable|null         $previous previous exception
+     * @param ResponseInterface|null  $httpResponse the HTTP response that carried the payload, if any
      */
     public function __construct(
         string $message = "",
@@ -43,17 +45,19 @@ class RdapResponseException extends RuntimeException
          */
         private readonly array $response = [],
         ?\Throwable $previous = null,
+        ?ResponseInterface $httpResponse = null,
     ) {
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message, $code, $previous, $httpResponse);
     }
 
     /**
      * Create an exception instance from a decoded RDAP error response.
      *
      * @param array<string, mixed> $response
+     * @param ResponseInterface|null $httpResponse the HTTP response that carried the payload, if any
      * @return self
      */
-    public static function fromResponse(array $response): self
+    public static function fromResponse(array $response, ?ResponseInterface $httpResponse = null): self
     {
         $code = isset($response['errorCode']) ? (int) $response['errorCode'] : 0;
         $title = is_string($response['title'] ?? null) ? $response['title'] : '';
@@ -69,7 +73,7 @@ class RdapResponseException extends RuntimeException
         $parts = array_filter([$title, $description]);
         $message = $parts ? implode(' - ', $parts) : 'RDAP error response';
 
-        return new self($message, $code, $response);
+        return new self($message, $code, $response, null, $httpResponse);
     }
 
     /**

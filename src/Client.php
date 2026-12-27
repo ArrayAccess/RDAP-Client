@@ -8,6 +8,7 @@ use ArrayAccess\RdapClient\Exceptions\EmptyArgumentException;
 use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
+use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
@@ -33,6 +34,7 @@ use function is_a;
 use function is_array;
 use function is_int;
 use function is_object;
+use function json_decode;
 use function preg_match;
 use function sprintf;
 use function str_contains;
@@ -166,14 +168,38 @@ class Client implements RdapClientInterface, LoggerAwareInterface
             );
         }
 
+        $status = $response->getStatusCode();
         $content = (string) $response->getBody();
-        if ($content === '') {
-            throw new RdapRemoteRequestException(
-                sprintf('Could not get RDAP response from %s', $url),
-                $response->getStatusCode(),
-            );
+        if ($status >= 200 && $status < 300) {
+            if ($content === '') {
+                throw new RdapRemoteRequestException(
+                    sprintf('Could not get RDAP response from %s', $url),
+                    $status,
+                    null,
+                    $response,
+                );
+            }
+
+            return $content;
         }
-        return $content;
+
+        $decoded = json_decode($content, true);
+        if (is_array($decoded) && isset($decoded['errorCode'])) {
+            /** @var array<string, mixed> $decoded */
+            throw RdapResponseException::fromResponse($decoded, $response);
+        }
+
+        throw new RdapRemoteRequestException(
+            sprintf(
+                '%s answered %s%s',
+                $url,
+                trim($status . ' ' . $response->getReasonPhrase()),
+                $status >= 300 && $status < 400 ? ', a redirection the HTTP client did not follow' : '',
+            ),
+            $status,
+            null,
+            $response,
+        );
     }
 
     /**

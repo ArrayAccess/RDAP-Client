@@ -141,6 +141,27 @@ $client = new Client(new \GuzzleHttp\Client(['timeout' => 5]), new \GuzzleHttp\P
 $client = new Client(new \Http\Discovery\Psr18Client());
 ```
 
+### Errors
+
+A server that answers with an error, or that can not be reached, throws a `RdapRemoteRequestException`. When the answer is an RDAP error response (RFC 9083 section 6), such as a 404 for an object the registry does not hold, the exception is a `RdapResponseException`, which extends it and gives the decoded payload through `getResponse()`.
+
+Both exceptions give the HTTP status through `getStatusCode()`, 0 when the server could not be reached, and the PSR-7 response through `getHttpResponse()`. A `Retry-After` header, sent with a 429 or a 503, is read by `getRetryAt()`, the moment it points to, and `getRetryAfter()`, the seconds left before that moment. A failed request is sent again by the next call to `getResponse()`:
+
+```php
+use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
+
+try {
+    $response = $request->getResponse();
+} catch (RdapRemoteRequestException $exception) {
+    $retryAfter = $exception->getRetryAfter();
+    if ($retryAfter === null) {
+        throw $exception;
+    }
+    sleep($retryAfter);
+    $response = $request->getResponse();
+}
+```
+
 ### Logging
 
 The client accepts a [PSR-3](https://www.php-fig.org/psr/psr-3/) logger, in its constructor or through `setLogger()`. The logger gets a warning when a network is off its prefix boundary, such as `194.167.137.5/16`: registries reject it, so it is looked up from its boundary, `194.167.0.0/16`, which the request's `getTarget()` also returns. Writing the messages to a file is the logger's job, for instance with Monolog:

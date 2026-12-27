@@ -18,6 +18,7 @@ use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientExceptionInterface;
 
 #[CoversClass(Client::class)]
 final class ClientTest extends TestCase
@@ -118,20 +119,49 @@ final class ClientTest extends TestCase
             self::assertSame(404, $exception->getCode());
             self::assertSame('Not Found - Requested object not found', $exception->getMessage());
             self::assertSame(404, $exception->getResponse()['errorCode']);
+            self::assertSame(404, $exception->getStatusCode());
+            self::assertNull($exception->getRetryAfter());
         }
     }
 
-    public function testTooManyRequestsKeepsItsCode(): void
+    public function testTooManyRequestsKeepsItsCodeAndRetryAfter(): void
     {
-        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/too-many-requests.json', 429);
-
-        $this->expectException(RdapResponseException::class);
-        $this->expectExceptionCode(429);
-        $this->expectExceptionMessageIs(
-            'Error in processing request - Server is busy now, please try again later. Too Many Requests',
+        $this->http->withFile(
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            'rdap/too-many-requests.json',
+            429,
+            ['Retry-After' => '120'],
         );
 
-        $this->lookup('193.0.6.139');
+        try {
+            $this->lookup('193.0.6.139');
+            self::fail('A 429 response must throw');
+        } catch (RdapResponseException $exception) {
+            self::assertSame(429, $exception->getCode());
+            self::assertSame(
+                'Error in processing request - Server is busy now, please try again later. Too Many Requests',
+                $exception->getMessage(),
+            );
+            self::assertSame(429, $exception->getStatusCode());
+            self::assertGreaterThanOrEqual(119, $exception->getRetryAfter());
+            self::assertLessThanOrEqual(120, $exception->getRetryAfter());
+        }
+    }
+
+    public function testErrorResponseThatIsNotRdapKeepsItsStatus(): void
+    {
+        $url = 'https://rdap.db.ripe.net/ip/193.0.6.139';
+        $this->http->withBody($url, '<html><body>Internal error</body></html>', 500);
+
+        try {
+            $this->lookup('193.0.6.139');
+            self::fail('A 500 response must throw');
+        } catch (RdapRemoteRequestException $exception) {
+            self::assertNotInstanceOf(RdapResponseException::class, $exception);
+            self::assertSame(500, $exception->getCode());
+            self::assertSame(500, $exception->getStatusCode());
+            self::assertSame(sprintf('%s answered 500 Internal Server Error', $url), $exception->getMessage());
+        }
     }
 
     public function testEmptyErrorResponseKeepsItsStatus(): void
@@ -141,9 +171,88 @@ final class ClientTest extends TestCase
 
         $this->expectException(RdapRemoteRequestException::class);
         $this->expectExceptionCode(404);
-        $this->expectExceptionMessageIs(sprintf('Could not get RDAP response from %s', $url));
+        $this->expectExceptionMessageIs(sprintf('%s answered 404 Not Found', $url));
 
         $this->lookup('not-registered.com');
+    }
+
+    public function testEmptySuccessfulResponseFails(): void
+    {
+        $url = 'https://rdap.verisign.com/com/v1/domain/example.com';
+        $this->http->withBody($url, '');
+
+        $this->expectException(RdapRemoteRequestException::class);
+        $this->expectExceptionCode(200);
+        $this->expectExceptionMessageIs(sprintf('Could not get RDAP response from %s', $url));
+
+        $this->lookup('example.com');
+    }
+
+    public function testRedirectionTheHttpClientDidNotFollowFails(): void
+    {
+        $url = 'https://rdap.arin.net/registry/ip/137.59.0.1';
+        $this->http->withBody($url, '', 303, ['Location' => 'https://rdap.apnic.net/ip/137.59.0.1']);
+
+        $this->expectException(RdapRemoteRequestException::class);
+        $this->expectExceptionCode(303);
+        $this->expectExceptionMessageIs(
+            sprintf('%s answered 303 See Other, a redirection the HTTP client did not follow', $url),
+        );
+
+        $this->lookup('137.59.0.1');
+    }
+
+    public function testBootstrapFileErrorKeepsItsStatus(): void
+    {
+        $url = 'https://data.iana.org/rdap/ipv4.json';
+        $this->http->withBody($url, '<html><body>Service Unavailable</body></html>', 503, ['Retry-After' => '60']);
+
+        try {
+            $this->lookup('193.0.6.139');
+            self::fail('A 503 bootstrap file must throw');
+        } catch (RdapRemoteRequestException $exception) {
+            self::assertSame(503, $exception->getStatusCode());
+            self::assertSame(sprintf('%s answered 503 Service Unavailable', $url), $exception->getMessage());
+            self::assertNotNull($exception->getRetryAfter());
+        }
+    }
+
+    public function testUnreachableServerHasNoStatus(): void
+    {
+        $url = 'https://rdap.db.ripe.net/ip/193.0.6.139';
+        $this->http->withNetworkError($url, 'Could not resolve host: rdap.db.ripe.net');
+
+        try {
+            $this->lookup('193.0.6.139');
+            self::fail('An unreachable server must throw');
+        } catch (RdapRemoteRequestException $exception) {
+            self::assertSame('Could not resolve host: rdap.db.ripe.net', $exception->getMessage());
+            self::assertSame(0, $exception->getStatusCode());
+            self::assertNull($exception->getHttpResponse());
+            self::assertInstanceOf(ClientExceptionInterface::class, $exception->getPrevious());
+        }
+    }
+
+    public function testFailedRequestIsSentAgain(): void
+    {
+        $url = 'https://rdap.db.ripe.net/ip/193.0.6.139';
+        $this->http->withFile($url, 'rdap/too-many-requests.json', 429);
+        $request = new Client($this->http, new Psr17Factory())->request('193.0.6.139');
+        self::assertNotNull($request);
+
+        try {
+            $request->getResponse();
+            self::fail('A 429 response must throw');
+        } catch (RdapResponseException) {
+            self::assertSame(429, $request->getErrorCode());
+        }
+
+        $this->http->withFile($url, 'rdap/ripe-ip-193.0.6.139.json');
+
+        self::assertInstanceOf(Ipv4Response::class, $request->getResponse());
+        self::assertSame(0, $request->getErrorCode());
+        self::assertNull($request->getErrorMessage());
+        self::assertSame(['https://data.iana.org/rdap/ipv4.json', $url, $url], $this->http->getRequestedUrls());
     }
 
     public function testBootstrapFileIsReadFromTheCache(): void
