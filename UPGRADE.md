@@ -46,6 +46,10 @@ A failed request is no longer remembered: the next call to `getResponse()` sends
 
 `RdapServiceInterface::setVersion()`, `setPublication()`, `prepend()`, `append()` and `remove()` declare `void`, and `RdapResponseDataInterface` declares `getName(): ?string`, `getValues(): mixed` and `getPlainData(): mixed`: a class implementing these interfaces must declare compatible return types. The data without a name declare `getName(): null` instead of `void`, and still return `null`; a class overriding one of these methods must declare `null` too.
 
+### String data hold strings
+
+`AbstractRdapResponseDataString` and `AbstractRdapResponseDataStringEmptyName` declare their constructor, which takes a `string` and no longer a `Stringable`, so their subclasses, such as `Title`, `Handle` or `ObjectClassName`, take a `string` too. Their `getValues()` and `getStringData()` return a `string`, as `RdapResponseDataStringableInterface` now declares, and `isNullable()` is removed, as these data are never `null`. `ObjectClassName` and `AbstractObjectiveClassNameDataDefinition` no longer have a template type.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

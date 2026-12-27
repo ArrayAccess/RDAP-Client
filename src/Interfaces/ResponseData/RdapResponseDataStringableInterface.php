@@ -10,14 +10,15 @@ interface RdapResponseDataStringableInterface extends RdapResponseDataInterface,
 {
     /**
      * Get values
-     * @return string|Stringable|null
+     *
+     * @return string
      */
-    public function getValues(): string|Stringable|null;
+    public function getValues(): string;
 
     /**
      * Get string data
      *
-     * @return string|null
+     * @return string
      */
-    public function getStringData(): ?string;
+    public function getStringData(): string;
 }

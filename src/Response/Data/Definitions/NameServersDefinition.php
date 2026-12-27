@@ -33,7 +33,7 @@ class NameServersDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyN
     }
 
     /**
-     * @return ObjectClassName<"nameserver">
+     * @return ObjectClassName
      */
     public function getObjectClassName(): ObjectClassName
     {

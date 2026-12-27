@@ -7,9 +7,6 @@ namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Data\ObjectClassName;
 
-/**
- * @template T of string
- */
 abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName
 {
     /**
@@ -30,7 +27,7 @@ abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResp
     }
 
     /**
-     * @return ObjectClassName<T>
+     * @return ObjectClassName
      */
     abstract public function getObjectClassName(): ObjectClassName;
 
