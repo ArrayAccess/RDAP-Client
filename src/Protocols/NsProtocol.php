@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Protocols;
 
+use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\MismatchProtocolBehaviorException;
+use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Interfaces\RdapClientInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
@@ -43,8 +45,8 @@ class NsProtocol extends AbstractRdapProtocol
 
     /**
      * @return NsService
-     * @noinspection PhpFullyQualifiedNameUsageInspection
-     * @throws \Exception
+     * @throws RdapRemoteRequestException if the bootstrap file can not be fetched
+     * @throws InvalidServiceDefinitionException if the bootstrap file is not valid
      */
     public function getService(): NsService
     {

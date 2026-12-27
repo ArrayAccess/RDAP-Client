@@ -8,6 +8,7 @@ use ArrayAccess\RdapClient\Exceptions\FileNotFoundException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
 use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
+use DateMalformedStringException;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -71,8 +72,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @param string $description
      * @param string|DateTimeInterface $publication
      * @param array<array-key, mixed> $services
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
+     * @throws InvalidServiceDefinitionException if the publication date or a service is not valid
      */
     public function __construct(
         string $version,
@@ -82,11 +82,19 @@ abstract class AbstractRdapService implements RdapServiceInterface
     ) {
         $this->setVersion($version);
         $this->setDescription($description);
-        $this->setPublication(
-            is_string($publication)
-                ? new DateTimeImmutable($publication)
-                : DateTimeImmutable::createFromInterface($publication),
-        );
+        if (is_string($publication)) {
+            try {
+                $publication = new DateTimeImmutable($publication);
+            } catch (DateMalformedStringException $e) {
+                throw new InvalidServiceDefinitionException(
+                    sprintf('Publication date "%s" is not valid', $publication),
+                    0,
+                    $e,
+                );
+            }
+        }
+
+        $this->setPublication($publication);
         $this->setServices($services);
     }
 
@@ -344,8 +352,6 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @param string $source The URL or file the content came from, used in the exception message
      * @return static
      * @throws InvalidServiceDefinitionException if the content is not a valid bootstrap file
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
      */
     abstract public static function fromJson(string $json, string $source = 'JSON'): static;
 
@@ -385,8 +391,6 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @return static
      * @throws FileNotFoundException if the file does not exist
      * @throws InvalidServiceDefinitionException if the file can not be read or is not a valid bootstrap file
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
      */
     public static function fromFile(string $file): static
     {
