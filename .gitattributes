@@ -3,6 +3,7 @@
 /.git-blame-ignore-revs export-ignore
 /.gitignore export-ignore
 /CONTRIBUTING.md export-ignore
+/composer-dependency-analyser.php export-ignore
 /ecs.php export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml.dist export-ignore
