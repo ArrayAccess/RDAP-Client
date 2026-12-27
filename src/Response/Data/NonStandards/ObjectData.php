@@ -22,6 +22,10 @@ class ObjectData implements RdapResponseDataInterface
     protected stdClass $values;
 
     /**
+     * Constructor
+     *
+     * Each data is kept under its name, or under its position when it has none.
+     *
      * @param RdapResponseDataNamedInterface|RdapResponseDataStringableInterface ...$data
      */
     public function __construct(
@@ -29,7 +33,7 @@ class ObjectData implements RdapResponseDataInterface
     ) {
         $this->values = new stdClass();
         foreach ($data as $key => $datum) {
-            $this->values->$key = $datum;
+            $this->values->{$datum->getName() ?? (string) $key} = $datum;
         }
     }
 
