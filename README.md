@@ -6,7 +6,7 @@ RDAP Client For PHP (Formerly Whois via http protocol)
 
 - php `8.4` or later
 - `ext-json`
-- `ext-intl`
+- `ext-intl` is optional: without it, `symfony/polyfill-intl-idn` converts internationalized domain names
 - a [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client and a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, such as `symfony/http-client` or `guzzlehttp/guzzle` (see [HTTP client and cache](#http-client-and-cache))
 
 ### IETF RDAP Reference
