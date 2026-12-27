@@ -6,7 +6,6 @@ namespace ArrayAccess\RdapClient\Services;
 
 use function explode;
 use function is_numeric;
-use function is_string;
 use function preg_match;
 use function reset;
 use function str_contains;
@@ -84,9 +83,6 @@ class AsnService extends AbstractRdapService
                 continue;
             }
             foreach ($service[0] as $number) {
-                if (!is_string($number)) {
-                    continue;
-                }
                 if (!str_contains($number, '-')) {
                     if (!is_numeric($number)) {
                         continue;
