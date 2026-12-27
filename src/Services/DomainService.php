@@ -89,4 +89,12 @@ class DomainService extends AbstractRdapService
         }
         return null;
     }
+
+    /**
+     * @inheritDoc
+     */
+    public static function fromJson(string $json, string $source = 'JSON'): static
+    {
+        return new static(...self::decodeBootstrap($json, $source));
+    }
 }

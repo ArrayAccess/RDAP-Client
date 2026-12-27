@@ -15,4 +15,12 @@ class Ipv6Service extends AbstractIpService
     {
         return IPUtils::isIPv6($target);
     }
+
+    /**
+     * @inheritDoc
+     */
+    public static function fromJson(string $json, string $source = 'JSON'): static
+    {
+        return new static(...self::decodeBootstrap($json, $source));
+    }
 }
