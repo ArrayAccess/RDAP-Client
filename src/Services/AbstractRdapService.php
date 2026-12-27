@@ -72,7 +72,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @param string $version
      * @param string $description
      * @param string|DateTimeInterface $publication
-     * @param array<array-key, string[][]> $services
+     * @param array<array-key, mixed> $services
      * @throws \Exception
      * @noinspection PhpFullyQualifiedNameUsageInspection
      */
@@ -114,16 +114,17 @@ abstract class AbstractRdapService implements RdapServiceInterface
     /**
      * Set the services
      *
-     * @param array<string[][]> $services
-     * @throws InvalidServiceDefinitionException
+     * @param array<array-key, mixed> $services
+     * @throws InvalidServiceDefinitionException if a service is not a pair of lists of strings, the second of URLs
      */
     public function setServices(array $services): void
     {
         $serviceArray = [];
         foreach ($services as $key => $service) {
-            if (count($service) !== 2
-                || !is_array($service[0] ?? null)
-                || !is_array($service[1] ?? null)
+            if (!is_array($service)
+                || count($service) !== 2
+                || !self::isArrayOfStrings($service[0] ?? null)
+                || !self::isArrayOfStrings($service[1] ?? null)
             ) {
                 throw new InvalidServiceDefinitionException(
                     sprintf(
@@ -145,9 +146,25 @@ abstract class AbstractRdapService implements RdapServiceInterface
                     );
                 }
             }
-            $serviceArray[] = $service;
+            $serviceArray[] = [$service[0], $service[1]];
         }
         $this->services = $serviceArray;
+    }
+
+    /**
+     * Tell whether the value is an array of strings
+     *
+     * @param mixed $value
+     * @return bool
+     * @phpstan-assert-if-true array<array-key, string> $value
+     */
+    private static function isArrayOfStrings(mixed $value): bool
+    {
+        if (!is_array($value)) {
+            return false;
+        }
+
+        return array_all($value, fn($item) => is_string($item));
     }
 
     /**

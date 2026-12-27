@@ -10,6 +10,7 @@ use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Services\AbstractRdapService;
 use ArrayAccess\RdapClient\Services\Ipv6Service;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AbstractRdapService::class)]
@@ -62,5 +63,27 @@ final class AbstractRdapServiceTest extends TestCase
         $this->expectExceptionMessageIs('Protocol service URL "JSON" return invalid data');
 
         Ipv6Service::fromJson('{"version": "1.0"}');
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidServices(): iterable
+    {
+        yield 'not a pair' => ['2001:db8::/32'];
+        yield 'a target that is not a string' => [[[32], ['https://rdap.example/']]];
+        yield 'a URL that is not a string' => [[['2001:db8::/32'], [null]]];
+        yield 'a URL that is not HTTP' => [[['2001:db8::/32'], ['ftp://rdap.example/']]];
+    }
+
+    #[DataProvider('invalidServices')]
+    public function testSetServicesFailsOnInvalidService(mixed $definition): void
+    {
+        $service = Ipv6Service::fromFile(self::BOOTSTRAP);
+
+        $this->expectException(InvalidServiceDefinitionException::class);
+        $this->expectExceptionMessageIs('Service definition is invalid in offset 0');
+
+        $service->setServices([$definition]);
     }
 }
