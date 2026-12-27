@@ -21,7 +21,7 @@ use ArrayAccess\RdapClient\Response\Data\Definitions\DomainDefinitionObjectClass
 use ArrayAccess\RdapClient\Response\Data\Definitions\DsDataDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\EntityDefinitionObjectClassName;
 use ArrayAccess\RdapClient\Response\Data\Definitions\EventsCollection;
-use ArrayAccess\RdapClient\Response\Data\Definitions\NamedRecursiveObjectData;
+use ArrayAccess\RdapClient\Response\Data\Definitions\VCardParameters;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NameserverDefinitionObjectClassName;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NameServersDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NetworksDefinition;
@@ -602,10 +602,10 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 }
 
                 /**
-                 * @var NamedRecursiveObjectData $object
+                 * @var VCardParameters $object
                  */
                 $object = $this->createObject(
-                    NamedRecursiveObjectData::class,
+                    VCardParameters::class,
                     $object,
                     $depth + 1,
                 );
@@ -653,7 +653,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case EventsCollection::class:
             case RemarksDefinition::class:
             case NetworksDefinition::class:
-            case NamedRecursiveObjectData::class:
+            case VCardParameters::class:
             case NoticesDefinition::class:
             case NameServersDefinition::class:
             case DomainDefinitionObjectClassName::class:
@@ -688,7 +688,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                             return $item instanceof RdapResponseDataNamedInterface;
                         }),
                     )),
-                    NamedRecursiveObjectData::class => new NamedRecursiveObjectData(
+                    VCardParameters::class => new VCardParameters(
                         ...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface

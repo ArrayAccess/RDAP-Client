@@ -12,7 +12,7 @@ use Stringable;
 /**
  * @template-implements IteratorAggregate<array{
  *     0: string,
- *     1: NamedRecursiveObjectData|EmptyObject,
+ *     1: VCardParameters|EmptyObject,
  *     2: string,
  *     3: string|array<array-key, mixed>,
  *     4: string|array<array-key, mixed>
@@ -32,14 +32,14 @@ class VCardDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName im
 
     /**
      * @param string|Stringable $name
-     * @param NamedRecursiveObjectData|EmptyObject $attribute
+     * @param VCardParameters|EmptyObject $attribute
      * @param string|Stringable $typeValue
      * @param string|Stringable|array<array-key, mixed> $value
      * @param string|Stringable|array<array-key, mixed> $values
      */
     public function __construct(
         string|Stringable $name,
-        NamedRecursiveObjectData|EmptyObject $attribute,
+        VCardParameters|EmptyObject $attribute,
         string|Stringable $typeValue,
         string|Stringable|array $value,
         string|Stringable|array ...$values,
