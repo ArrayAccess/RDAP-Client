@@ -321,11 +321,11 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      *
      * @param string|int $target
      * @param string|null $protocol
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      * @throws EmptyArgumentException if the target is empty
      * @throws InvalidTargetException if no protocol is given and the type of the target can not be guessed
      */
-    public function request(string|int $target, ?string $protocol = null): ?Interfaces\RdapRequestInterface
+    public function request(string|int $target, ?string $protocol = null): Interfaces\RdapRequestInterface
     {
         if (is_int($target)) {
             $target = (string) $target;
@@ -359,9 +359,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      * Get Domain Request
      *
      * @param string $target
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      */
-    public function domain(string $target): ?Interfaces\RdapRequestInterface
+    public function domain(string $target): Interfaces\RdapRequestInterface
     {
         return $this->request($target, self::DOMAIN);
     }
@@ -370,9 +370,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      * Get ASN Request
      *
      * @param string|int $target
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      */
-    public function asn(string|int $target): ?Interfaces\RdapRequestInterface
+    public function asn(string|int $target): Interfaces\RdapRequestInterface
     {
         return $this->request($target, self::ASN);
     }
@@ -381,9 +381,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      * Get ipv4 Request
      *
      * @param string $target
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      */
-    public function ipv4(string $target): ?Interfaces\RdapRequestInterface
+    public function ipv4(string $target): Interfaces\RdapRequestInterface
     {
         return $this->request($target, self::IPV4);
     }
@@ -392,9 +392,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      * Get IPv6 Request
      *
      * @param string $target
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      */
-    public function ipv6(string $target): ?Interfaces\RdapRequestInterface
+    public function ipv6(string $target): Interfaces\RdapRequestInterface
     {
         return $this->request($target, self::IPV6);
     }
@@ -403,9 +403,9 @@ class Client implements RdapClientInterface, LoggerAwareInterface
      * Get nameserver Request
      *
      * @param string $target
-     * @return Interfaces\RdapRequestInterface|null
+     * @return Interfaces\RdapRequestInterface
      */
-    public function nameserver(string $target): ?Interfaces\RdapRequestInterface
+    public function nameserver(string $target): Interfaces\RdapRequestInterface
     {
         return $this->request($target, self::NS);
     }

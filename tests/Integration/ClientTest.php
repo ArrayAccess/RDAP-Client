@@ -66,7 +66,7 @@ final class ClientTest extends TestCase
 
         $request = new Client($this->http, new Psr17Factory())->ipv6('2001:67c:2e8:1::5/48');
 
-        self::assertSame('2001:67c:2e8::/48', $request?->getTarget());
+        self::assertSame('2001:67c:2e8::/48', $request->getTarget());
         self::assertSame('RIPE-NCC-NET', $request->getResponse()->getDefinition()->getName()?->getPlainData());
     }
 
@@ -75,7 +75,7 @@ final class ClientTest extends TestCase
         $request = new Client($this->http, new Psr17Factory())->ipv4('999.1.1.1');
 
         try {
-            $request?->getResponse();
+            $request->getResponse();
             self::fail('An invalid target must throw');
         } catch (InvalidTargetException $exception) {
             self::assertSame('Target 999.1.1.1 is not valid', $exception->getMessage());
@@ -238,7 +238,6 @@ final class ClientTest extends TestCase
         $url = 'https://rdap.db.ripe.net/ip/193.0.6.139';
         $this->http->withFile($url, 'rdap/too-many-requests.json', 429);
         $request = new Client($this->http, new Psr17Factory())->request('193.0.6.139');
-        self::assertNotNull($request);
 
         try {
             $request->getResponse();
@@ -264,7 +263,7 @@ final class ClientTest extends TestCase
         $http = (new FixtureHttpClient())
             ->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
         $client = new Client($http, new Psr17Factory(), $cache);
-        $client->request('193.0.6.139')?->getResponse();
+        $client->request('193.0.6.139')->getResponse();
 
         self::assertSame(['https://rdap.db.ripe.net/ip/193.0.6.139'], $http->getRequestedUrls());
     }
@@ -286,7 +285,6 @@ final class ClientTest extends TestCase
     private function lookup(string $target, ?ArrayCache $cache = null): RdapResponseInterface
     {
         $request = new Client($this->http, new Psr17Factory(), $cache)->request($target);
-        self::assertNotNull($request);
 
         return $request->getResponse();
     }

@@ -43,18 +43,18 @@ interface RdapProtocolInterface
      * Find the URL for the given target
      *
      * @param string $target
-     * @return ?string
+     * @return string
      * @throws \ArrayAccess\RdapClient\Exceptions\InvalidTargetException if the target is not valid for the protocol
      */
-    public function getFindURL(string $target): ?string;
+    public function getFindURL(string $target): string;
 
     /**
      * Find the RDAP request for the given target
      *
      * @param string $target
-     * @return ?RdapRequestInterface
+     * @return RdapRequestInterface
      */
-    public function find(string $target): ?RdapRequestInterface;
+    public function find(string $target): RdapRequestInterface;
 
     /**
      * Get the search path

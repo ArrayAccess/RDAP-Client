@@ -32,7 +32,7 @@ abstract class AbstractIPProtocol extends AbstractRdapProtocol
      * The request holds the canonical target, so getTarget() tells which network is looked up
      * when the given one was off its prefix boundary; the client logger also gets a warning then.
      */
-    public function find(string $target): ?RdapRequestInterface
+    public function find(string $target): RdapRequestInterface
     {
         $canonical = $this->canonicalize($target);
 
