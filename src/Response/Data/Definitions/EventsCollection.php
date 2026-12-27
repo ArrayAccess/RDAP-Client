@@ -14,7 +14,7 @@ use IteratorAggregate;
 use Traversable;
 
 /**
- * @template-implements IteratorAggregate<array{
+ * @extends AbstractRdapResponseDataRecursiveArrayEmptyName<array{
  *     eventAction?: EventAction,
  *     eventActor?: EventActor,
  *     eventDate?: EventDate,
@@ -93,19 +93,6 @@ class EventsCollection extends AbstractRdapResponseDataRecursiveArrayEmptyName i
     public function getLinks(): ?Links
     {
         return $this->values['links'] ?? null;
-    }
-
-    /**
-     * @return array{
-     *      eventAction?: EventAction,
-     *      eventActor?: EventActor,
-     *      eventDate?: EventDate,
-     *      links?: Links,
-     *  }
-     */
-    public function getValues(): array
-    {
-        return $this->values;
     }
 
     /**

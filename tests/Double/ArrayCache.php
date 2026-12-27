@@ -55,12 +55,12 @@ final class ArrayCache implements CacheInterface
     }
 
     /**
-     * @param iterable<string, mixed> $values
+     * @param iterable<mixed, mixed> $values
      */
     public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
     {
         foreach ($values as $key => $value) {
-            $this->set($key, $value);
+            $this->set((string) $key, $value);
         }
 
         return true;

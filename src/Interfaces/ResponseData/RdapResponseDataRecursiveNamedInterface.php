@@ -14,7 +14,7 @@ interface RdapResponseDataRecursiveNamedInterface extends
     public function getName(): string;
 
     /**
-     * @return RdapResponseDataInterface|array|RdapResponseDataInterface[]
+     * @return RdapResponseDataInterface|array<array-key, mixed>
      */
     public function getValues(): RdapResponseDataInterface|array;
 }
