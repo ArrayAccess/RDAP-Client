@@ -106,6 +106,7 @@ final class ClientTest extends TestCase
         self::assertInstanceOf(DomainResponse::class, $response);
         self::assertSame('2336799_DOMAIN_COM-VRSN', $response->getDefinition()->getHandle()?->getPlainData());
         self::assertSame('domain', $response->getDefinition()->getObjectClassName()?->getPlainData());
+        self::assertStringContainsString('["tel",{"type":"voice"},"uri",""]', (string) $response->getDefinition());
     }
 
     public function testRdapErrorResponseKeepsItsCode(): void
