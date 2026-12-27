@@ -6,6 +6,7 @@ namespace ArrayAccess\RdapClient\Tests\Unit;
 
 use ArrayAccess\RdapClient\Client;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Protocols\AsnProtocol;
@@ -96,6 +97,14 @@ final class ClientTest extends TestCase
         self::assertTrue($client->hasProtocol(strtolower($type)));
         self::assertInstanceOf($expected, $client->getProtocol($type));
         self::assertSame($client->getProtocol($type), $client->getProtocol($type));
+    }
+
+    public function testRequestFailsOnTargetItCanNotGuess(): void
+    {
+        $this->expectException(InvalidTargetException::class);
+        $this->expectExceptionMessageIs('Target 999.1.1.1 is not valid');
+
+        new Client()->request('999.1.1.1');
     }
 
     public function testGetProtocolFailsOnUnknownType(): void

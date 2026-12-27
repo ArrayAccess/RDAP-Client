@@ -44,6 +44,7 @@ interface RdapProtocolInterface
      *
      * @param string $target
      * @return ?string
+     * @throws \ArrayAccess\RdapClient\Exceptions\InvalidTargetException if the target is not valid for the protocol
      */
     public function getFindURL(string $target): ?string;
 

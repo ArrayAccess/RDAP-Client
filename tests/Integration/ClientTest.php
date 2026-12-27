@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Tests\Integration;
 
 use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
@@ -66,6 +67,19 @@ final class ClientTest extends TestCase
 
         self::assertSame('2001:67c:2e8::/48', $request?->getTarget());
         self::assertSame('RIPE-NCC-NET', $request->getResponse()->getDefinition()->getName()?->getPlainData());
+    }
+
+    public function testInvalidTargetFailsBeforeAnyRdapRequest(): void
+    {
+        $request = new Client($this->http, new Psr17Factory())->ipv4('999.1.1.1');
+
+        try {
+            $request?->getResponse();
+            self::fail('An invalid target must throw');
+        } catch (InvalidTargetException $exception) {
+            self::assertSame('Target 999.1.1.1 is not valid', $exception->getMessage());
+            self::assertSame(['https://data.iana.org/rdap/ipv4.json'], $this->http->getRequestedUrls());
+        }
     }
 
     public function testAsnLookup(): void

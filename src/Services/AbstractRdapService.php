@@ -6,6 +6,7 @@ namespace ArrayAccess\RdapClient\Services;
 
 use ArrayAccess\RdapClient\Exceptions\FileNotFoundException;
 use ArrayAccess\RdapClient\Exceptions\InvalidServiceDefinitionException;
+use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use DateTimeImmutable;
@@ -199,7 +200,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      */
     public function throwInvalidTarget(string $target): never
     {
-        throw new InvalidServiceDefinitionException(
+        throw new InvalidTargetException(
             sprintf('Target %s is not valid', $target),
         );
     }
