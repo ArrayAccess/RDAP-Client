@@ -185,7 +185,6 @@ class Client implements RdapClientInterface, LoggerAwareInterface
 
         $decoded = json_decode($content, true);
         if (is_array($decoded) && isset($decoded['errorCode'])) {
-            /** @var array<string, mixed> $decoded */
             throw RdapResponseException::fromResponse($decoded, $response);
         }
 
