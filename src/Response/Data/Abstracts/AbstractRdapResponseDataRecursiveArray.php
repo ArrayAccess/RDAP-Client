@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataRecursiveNamedInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
+use ArrayAccess\RdapClient\Response\Traits\PlainDataTraits;
 use ArrayIterator;
 use IteratorAggregate;
 use Traversable;
@@ -20,6 +20,7 @@ abstract class AbstractRdapResponseDataRecursiveArray implements
     IteratorAggregate
 {
     use AllowedKeyDataTraits;
+    use PlainDataTraits;
 
     /**
      * @var string $name The name of the data, which each data defines
@@ -70,21 +71,7 @@ abstract class AbstractRdapResponseDataRecursiveArray implements
      */
     public function getPlainData(): array
     {
-        /** @noinspection DuplicatedCode */
-        $values = [];
-        foreach ($this->getValues() as $key => $value) {
-            if ($value instanceof RdapResponseDataInterface) {
-                $name = $value->getName();
-                if ($name === null) {
-                    $values[] = $value->getPlainData();
-                    continue;
-                }
-                $values[$name] = $value->getPlainData();
-                continue;
-            }
-            $values[$key] = $value;
-        }
-        return $values;
+        return self::plainDataOf($this->getValues());
     }
 
     /**
