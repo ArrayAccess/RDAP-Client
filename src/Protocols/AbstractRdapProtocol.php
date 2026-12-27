@@ -21,9 +21,9 @@ use function str_contains;
 abstract class AbstractRdapProtocol implements RdapProtocolInterface
 {
     /**
-     * @var string $name The name of the protocol
+     * @var string $name The name of the protocol, which each protocol defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
      * @var RdapServiceInterface $services The RDAP service
