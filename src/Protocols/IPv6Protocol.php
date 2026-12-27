@@ -15,6 +15,8 @@ use function sprintf;
 
 class IPv6Protocol extends AbstractIPProtocol
 {
+    protected string $name = RdapClientInterface::IPV6;
+
     /**
      * Create a new IPv6 protocol
      *

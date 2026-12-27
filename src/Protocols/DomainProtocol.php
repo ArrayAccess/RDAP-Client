@@ -15,6 +15,8 @@ use function sprintf;
 
 class DomainProtocol extends AbstractRdapProtocol
 {
+    protected string $name = RdapClientInterface::DOMAIN;
+
     /**
      * @param RdapClientInterface $client
      * @param DomainService|null $service

@@ -15,6 +15,8 @@ use function sprintf;
 
 class AsnProtocol extends AbstractRdapProtocol
 {
+    protected string $name = RdapClientInterface::ASN;
+
     /**
      * Constructor
      *
