@@ -29,7 +29,7 @@ class RdapResponseException extends RdapRemoteRequestException
      *
      * @param string                  $message  human readable description
      * @param int                     $code     errorCode from the payload
-     * @param array<string, mixed>    $response original decoded response
+     * @param array<array-key, mixed> $response original decoded response
      * @param \Throwable|null         $previous previous exception
      * @param ResponseInterface|null  $httpResponse the HTTP response that carried the payload, if any
      */
@@ -53,7 +53,7 @@ class RdapResponseException extends RdapRemoteRequestException
     /**
      * Create an exception instance from a decoded RDAP error response.
      *
-     * @param array<string, mixed> $response
+     * @param array<array-key, mixed> $response
      * @param ResponseInterface|null $httpResponse the HTTP response that carried the payload, if any
      * @return self
      */
@@ -79,7 +79,7 @@ class RdapResponseException extends RdapRemoteRequestException
     /**
      * Get the raw response array that triggered the exception.
      *
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getResponse(): array
     {
