@@ -87,14 +87,13 @@ abstract class AbstractIpService extends AbstractRdapService
         $length = -1;
 
         foreach ($this->services as $service) {
-            $urls = $service[1] ?? [];
-            $url = reset($urls);
+            $url = reset($service[1]);
 
             if ($url === false || $url === '') {
                 continue;
             }
 
-            foreach ($service[0] ?? [] as $cidr) {
+            foreach ($service[0] as $cidr) {
                 $entry = $this->entries[$cidr] ??= $this->parseEntry($cidr);
 
                 if ($entry === false

@@ -77,8 +77,7 @@ class AsnService extends AbstractRdapService
             return null;
         }
         foreach ($this->services as $service) {
-            $urls = $service[1] ?? [];
-            $url = reset($urls);
+            $url = reset($service[1]);
             if ($url === false || $url === '') {
                 continue;
             }

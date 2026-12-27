@@ -43,6 +43,10 @@ abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResp
      */
     public function getObjectClassName(): ObjectClassName
     {
-        return $this->values['objectClassName'];
+        $objectClassName = $this->values['objectClassName'] ?? null;
+
+        return $objectClassName instanceof ObjectClassName
+            ? $objectClassName
+            : new ObjectClassName($this->getExpectedObjectClass()->value);
     }
 }
