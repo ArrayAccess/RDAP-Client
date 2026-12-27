@@ -107,7 +107,7 @@ class RdapRemoteRequestException extends RuntimeException
     private static function parseRetryAfter(string $value): ?DateTimeImmutable
     {
         $value = trim($value);
-        if (preg_match('~^[0-9]+$~', $value)) {
+        if (preg_match('~^[0-9]+$~', $value) === 1) {
             return new DateTimeImmutable()->setTimestamp(time() + (int) $value);
         }
 

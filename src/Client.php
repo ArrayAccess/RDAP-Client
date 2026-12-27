@@ -273,7 +273,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     public function guessType(string $target): ?array
     {
         $target = trim($target);
-        if (!$target) {
+        if ($target === '') {
             return null;
         }
         if (IPUtils::isIPv4($target)) {
@@ -282,22 +282,21 @@ class Client implements RdapClientInterface, LoggerAwareInterface
         if (IPUtils::isIPv6($target)) {
             return [self::IPV6, IPUtils::prettifyIP($target) ?? $target];
         }
-        if (preg_match('~^(?:ASN?)?([0-9]+)$~i', $target, $match)) {
-            $target = $match[1] > 0 && $match[1] <= AsnService::MAX_INTEGER
-                ? $match[1]
+        if (preg_match('~^(?:ASN?)?([0-9]+)$~i', $target, $match) === 1) {
+            return $match[1] > 0 && $match[1] <= AsnService::MAX_INTEGER
+                ? [self::ASN, $match[1]]
                 : null;
-            return $target ? [self::ASN, $target] : null;
         }
         // a domain has neither slash nor colon, and no top-level domain is all-numeric
         if (!str_contains($target, '.')
             || str_contains($target, '/')
             || str_contains($target, ':')
-            || preg_match('~\.[0-9]+$~', $target)
+            || preg_match('~\.[0-9]+$~', $target) === 1
         ) {
             return null;
         }
-        $target = idn_to_ascii($target) ?: null;
-        if (!$target) {
+        $target = idn_to_ascii($target);
+        if ($target === false || $target === '') {
             return null;
         }
         if (strlen($target) > 255) {
@@ -310,7 +309,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
         }
 
         // just to try to get nameserver if domains started with ns[0-9]* or name.ns[0-9]*
-        if (preg_match('~^((?:[^.]+\.)?ns[0-9]*)\.[^.]+\.~', $target)) {
+        if (preg_match('~^((?:[^.]+\.)?ns[0-9]*)\.[^.]+\.~', $target) === 1) {
             return [self::NS, $target];
         }
 
@@ -346,7 +345,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
             }
         }
 
-        if (!$protocol) {
+        if ($protocol === null || $protocol === '') {
             throw new InvalidTargetException(
                 sprintf('Target %s is not valid', $target),
             );

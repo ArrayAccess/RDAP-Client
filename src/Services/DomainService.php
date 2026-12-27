@@ -27,7 +27,7 @@ class DomainService extends AbstractRdapService
         if (strlen($target) > 63 || strlen($target) < 1) {
             $this->throwInvalidTarget($target);
         }
-        if (!idn_to_ascii($target)) {
+        if (idn_to_ascii($target) === false) {
             $this->throwInvalidTarget($target);
         }
 
@@ -48,8 +48,8 @@ class DomainService extends AbstractRdapService
         if ($target === '') {
             return null;
         }
-        $target = idn_to_ascii($target) ?: null;
-        if (!$target) {
+        $target = idn_to_ascii($target);
+        if ($target === false || $target === '') {
             return null;
         }
         if (strlen($target) > 255) {
@@ -70,7 +70,7 @@ class DomainService extends AbstractRdapService
     public function getRdapURL(string $target): ?string
     {
         $target = $this->normalize($target);
-        if (!$target) {
+        if ($target === null) {
             return null;
         }
         $target = explode('.', $target);
@@ -81,10 +81,10 @@ class DomainService extends AbstractRdapService
         foreach ($this->services as $service) {
             $urls = $service[1] ?? [];
             $url = reset($urls);
-            if (!$url) {
+            if ($url === false || $url === '') {
                 continue;
             }
-            if (in_array($target, $service[0])) {
+            if (in_array($target, $service[0], true)) {
                 return $url;
             }
         }

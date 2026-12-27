@@ -24,7 +24,7 @@ class IPv6Protocol extends AbstractIPProtocol
     public function __construct(RdapClientInterface $client, ?Ipv6Service $service = null)
     {
         parent::__construct($client);
-        if ($service) {
+        if ($service !== null) {
             $this->services = $service;
         }
     }

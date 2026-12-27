@@ -70,8 +70,8 @@ class RdapResponseException extends RdapRemoteRequestException
             }
         }
 
-        $parts = array_filter([$title, $description]);
-        $message = $parts ? implode(' - ', $parts) : 'RDAP error response';
+        $parts = array_filter([$title, $description], static fn(string $part): bool => $part !== '');
+        $message = $parts !== [] ? implode(' - ', $parts) : 'RDAP error response';
 
         return new self($message, $code, $response, null, $httpResponse);
     }

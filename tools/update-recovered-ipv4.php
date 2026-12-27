@@ -89,7 +89,8 @@ if ($registry === false) {
 
 $registry->registerXPathNamespace('iana', 'http://www.iana.org/assignments');
 $updated = (string) ($registry->xpath('/iana:registry/iana:updated')[0] ?? '');
-$records = $registry->xpath('//iana:registry[@id="ipv4-recovered-address-space-2"]/iana:record') ?: [];
+$records = $registry->xpath('//iana:registry[@id="ipv4-recovered-address-space-2"]/iana:record');
+$records = is_array($records) ? $records : [];
 
 if ($updated === '' || $records === []) {
     fail(sprintf('No allocation found in the registry read from %s', $source));

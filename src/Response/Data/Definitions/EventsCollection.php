@@ -61,7 +61,6 @@ class EventsCollection extends AbstractRdapResponseDataRecursiveArrayEmptyName i
             }
             $this->values['eventAction'] = $action;
         }
-        $this->values = array_filter($this->values);
     }
 
     /**

@@ -7,8 +7,6 @@ namespace ArrayAccess\RdapClient\Response\Data;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArray;
 use IteratorAggregate;
 
-use function array_filter;
-
 /**
  * @template-implements IteratorAggregate<string, Value|Rel|Href|HrefLang|Title|Media|Type>
  */
@@ -85,7 +83,7 @@ class Link extends AbstractRdapResponseDataRecursiveArray implements IteratorAgg
      */
     public function getValues(): array
     {
-        return array_filter($this->values);
+        return $this->values;
     }
 
     /**

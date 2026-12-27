@@ -210,9 +210,9 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
 
             $data = $this->createObject($key, $item, 0);
             if (property_exists($this, $key)
-                && !in_array($key, ['relatedRequest', 'rdapConformanceData', 'rdapResponseObject'])
+                && !in_array($key, ['relatedRequest', 'rdapConformanceData', 'rdapResponseObject'], true)
             ) {
-                $this->$key = $data;
+                $this->$key = $data; // @phpstan-ignore property.dynamicName (fills the declared property named after the key)
             }
         }
     }
@@ -578,7 +578,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $this->assertArray($valueData, $keyName);
                 $values = [];
                 foreach ($valueData as $item) {
-                    if (!$item) {
+                    if (!(bool) $item) {
                         continue;
                     }
                     $item = $this->createObject(
@@ -701,7 +701,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 }
                 break;
             default:
-                if ($this->rdapConformance?->containPrefixHint($keyName)) {
+                if ($this->rdapConformance?->containPrefixHint($keyName) === true) {
                     $this->rdapConformanceData ??= new RdapCustomConformanceDataCollection();
                     $data = $this->rdapConformanceData->addFromData(
                         $keyName,
@@ -863,7 +863,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     public function getRelatedRequest(): ?RdapRequestInterface
     {
         if ($this->relatedRequest !== null) {
-            return $this->relatedRequest ?: null;
+            return $this->relatedRequest === false ? null : $this->relatedRequest;
         }
         $this->relatedRequest = false;
         foreach (($this->getLinks()?->getLinks() ?? []) as $link) {
@@ -871,12 +871,16 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 continue;
             }
             $type = $link->getType()?->getPlainData();
-            if (!$type || !is_string($type) || !str_contains($type, 'application/rdap+json')) {
+            if (!is_string($type) || !str_contains($type, 'application/rdap+json')) {
                 continue;
             }
             $url = $link->getHref()?->getPlainData();
-            if ($url && ($this->relatedRequest = $this->createObjectRdapRequestURL($url) ?? false)) {
-                return $this->relatedRequest;
+            if (!is_string($url) || $url === '') {
+                continue;
+            }
+            $request = $this->createObjectRdapRequestURL($url);
+            if ($request !== null) {
+                return $this->relatedRequest = $request;
             }
         }
         return null;
@@ -890,7 +894,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     private function createObjectRdapRequestURL(?string $url): ?RdapRequestInterface
     {
-        if ($url && preg_match('~^https?://~i', $url)) {
+        if ($url !== null && preg_match('~^https?://~i', $url) === 1) {
             try {
                 return $this
                     ->getRdapResponseObject()
@@ -921,7 +925,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function __get(string $name): mixed
     {
-        return property_exists($this, $name) ? $this->{$name} : null;
+        return property_exists($this, $name) ? $this->{$name} : null; // @phpstan-ignore property.dynamicName (reads the declared property of that name)
     }
 
     /**
@@ -949,6 +953,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
      */
     public function __toString(): string
     {
-        return json_encode($this, JSON_UNESCAPED_SLASHES) ?: '';
+        $json = json_encode($this, JSON_UNESCAPED_SLASHES);
+
+        return $json === false ? '' : $json;
     }
 }
