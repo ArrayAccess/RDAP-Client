@@ -50,6 +50,10 @@ A failed request is no longer remembered: the next call to `getResponse()` sends
 
 `AbstractRdapResponseDataString` and `AbstractRdapResponseDataStringEmptyName` declare their constructor, which takes a `string` and no longer a `Stringable`, so their subclasses, such as `Title`, `Handle` or `ObjectClassName`, take a `string` too. Their `getValues()` and `getStringData()` return a `string`, as `RdapResponseDataStringableInterface` now declares, and `isNullable()` is removed, as these data are never `null`. `ObjectClassName` and `AbstractObjectiveClassNameDataDefinition` no longer have a template type.
 
+### Objects found in a list name their expected class in `getExpectedObjectClass()`
+
+A subclass of `AbstractObjectiveClassNameDataDefinition` implements `getExpectedObjectClass()`, which returns the `Response\ObjectClass` used when the response gives no object class name, instead of `getObjectClassName()`, which the parent now implements and which returns the object class name given by the response.
+
 ### `Client::guessType()` is stricter
 
 `guessType()` relies on `wikimedia/ip-utils`. A target that looks like an IP address without being a valid one, such as `999.1.1.1`, `1.2.3` or `1.2.3.4/33`, and a target with a slash or a colon that is not an IP address, are no longer taken for domains: `guessType()` returns `null`, and `request()` throws. IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4` are rejected too, as no registry publishes them. A network off its prefix boundary keeps its address, and its protocol brings it back.

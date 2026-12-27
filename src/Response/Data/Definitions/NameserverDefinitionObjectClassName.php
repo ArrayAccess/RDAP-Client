@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
 
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractObjectiveClassNameDataDefinition;
-use ArrayAccess\RdapClient\Response\Data\ObjectClassName;
+use ArrayAccess\RdapClient\Response\ObjectClass;
 
 class NameserverDefinitionObjectClassName extends AbstractObjectiveClassNameDataDefinition
 {
     /**
-     * @return ObjectClassName
+     * @inheritDoc
      */
-    public function getObjectClassName(): ObjectClassName
+    protected function getExpectedObjectClass(): ObjectClass
     {
-        return $this->values['nameserver'] ??= new ObjectClassName('nameserver');
+        return ObjectClass::Nameserver;
     }
 }
