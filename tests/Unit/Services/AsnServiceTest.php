@@ -55,4 +55,13 @@ final class AsnServiceTest extends TestCase
     {
         self::assertSame($expected, AsnService::fromFile(self::BOOTSTRAP)->normalize($target));
     }
+
+    public function testPrependedNumberIsFound(): void
+    {
+        $service = AsnService::fromFile(self::BOOTSTRAP);
+        $service->prepend('https://rdap.example/', '4294967000');
+
+        self::assertSame(['4294967000'], $service->getServices()[0][0] ?? null);
+        self::assertSame('https://rdap.example/', $service->getRdapURL('4294967000'));
+    }
 }
