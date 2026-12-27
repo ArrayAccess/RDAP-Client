@@ -48,7 +48,7 @@ class NsProtocol extends AbstractRdapProtocol
      */
     public function getService(): NsService
     {
-        if (!isset($this->services) || !($this->services instanceof NsService)) {
+        if (!$this->services instanceof NsService) {
             $this->services = $this->loadService(NsService::class, self::NS_URI);
         }
         return $this->services;

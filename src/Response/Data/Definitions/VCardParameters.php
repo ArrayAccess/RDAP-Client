@@ -22,6 +22,6 @@ class VCardParameters extends AbstractRdapResponseDataRecursiveEmptyName
     public function __construct(
         RdapResponseDataNamedInterface|RdapResponseDataStringableInterface ...$data,
     ) {
-        $this->values = new ObjectData(...$data);
+        parent::__construct(new ObjectData(...$data));
     }
 }

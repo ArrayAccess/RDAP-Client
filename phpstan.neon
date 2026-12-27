@@ -15,5 +15,6 @@ parameters:
   checkBenevolentUnionTypes: true
   checkMissingCallableSignature: true
   checkTooWideReturnTypesInProtectedAndPublicMethods: true
+  checkUninitializedProperties: true
   reportAnyTypeWideningInVarTag: true
   reportPossiblyNonexistentConstantArrayOffset: true

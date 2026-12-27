@@ -6,22 +6,12 @@ namespace ArrayAccess\RdapClient\Response\Data;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceInterface;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveNamed;
-use ArrayAccess\RdapClient\Response\Data\Definitions\UnnamedRecursiveArrayEmptyNameData;
-use Stringable;
 
 use function str_starts_with;
 
 class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements RdapResponseDataConformanceInterface
 {
     protected string $name = 'rdapConformance';
-
-    /**
-     * @param string|Stringable ...$data
-     */
-    public function __construct(string|Stringable ...$data)
-    {
-        $this->values = new UnnamedRecursiveArrayEmptyNameData(...$data);
-    }
 
     /**
      * @inheritDoc
@@ -47,12 +37,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
      */
     public function containHint(string $hint): bool
     {
-        foreach ($this->values->getValues() as $hintObject) {
-            if ($hintObject->getStringData() === $hint) {
-                return true;
-            }
-        }
-        return false;
+        return array_any($this->values->getValues(), fn($hintObject) => $hintObject->getStringData() === $hint);
     }
 
     /**
@@ -62,12 +47,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
      */
     public function containPrefixHint(string $hint): bool
     {
-        foreach ($this->values->getValues() as $hintObject) {
-            if (str_starts_with($hintObject->getStringData(), $hint)) {
-                return true;
-            }
-        }
-        return false;
+        return array_any($this->values->getValues(), fn($hintObject) => str_starts_with($hintObject->getStringData(), $hint));
     }
 
     /**

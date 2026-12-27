@@ -26,9 +26,9 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     abstract protected string $name { get; }
 
     /**
-     * @var RdapServiceInterface $services The RDAP service
+     * @var RdapServiceInterface|null $services The RDAP service, loaded on first use when not given
      */
-    protected RdapServiceInterface $services;
+    protected ?RdapServiceInterface $services = null;
 
     /**
      * @inheritDoc
@@ -87,10 +87,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
     /**
      * @inheritDoc
      */
-    public function getService(): RdapServiceInterface
-    {
-        return $this->services;
-    }
+    abstract public function getService(): RdapServiceInterface;
 
     /**
      * @inheritDoc

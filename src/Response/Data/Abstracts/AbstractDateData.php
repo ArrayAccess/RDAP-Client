@@ -17,9 +17,9 @@ abstract class AbstractDateData implements RdapResponseDataStringableInterface
     use AllowedKeyDataTraits;
 
     /**
-     * @var string $name data name
+     * @var string $name The name of the data, which each data defines
      */
-    protected string $name;
+    abstract protected string $name { get; }
 
     /**
      * @var DateTimeInterface $values date data
