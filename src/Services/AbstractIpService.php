@@ -127,7 +127,7 @@ abstract class AbstractIpService extends AbstractRdapService
 
         [$start, $end] = IPUtils::parseRange($cidr);
 
-        if ($start === false || $end === false) {
+        if ($start === false) {
             return false;
         }
 

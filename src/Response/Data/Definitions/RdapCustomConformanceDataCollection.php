@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceDataInterface;
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayIterator;
 use Traversable;
 
@@ -115,23 +114,10 @@ class RdapCustomConformanceDataCollection implements RdapResponseDataConformance
      */
     public function getPlainData(): array
     {
-        /** @noinspection DuplicatedCode */
         $values = [];
-        foreach ($this->getValues() as $key => $value) {
-            if ($value instanceof RdapResponseDataInterface) {
-                $name = $value->getName();
-                if ($name === null) {
-                    $values[] = $value->getPlainData();
-                    continue;
-                }
-                $values[$name] = $value->getPlainData();
-                continue;
-            }
-            $values[$key] = $value;
+        foreach ($this->getValues() as $value) {
+            $values[$value->getName()] = $value->getPlainData();
         }
-        /**
-         * @var array<string, mixed>
-         */
         return $values;
     }
 

@@ -115,7 +115,7 @@ class RdapRequestProtocol implements RdapRequestInterface
         $targetUrl = rtrim($targetUrl, '/');
         $targetUrl = explode('/', $targetUrl);
         // change the target
-        $obj->target = (string) array_pop($targetUrl);
+        $obj->target = array_pop($targetUrl);
 
         // validate target
         $path = array_pop($targetUrl);

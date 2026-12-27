@@ -163,7 +163,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
         } catch (ClientExceptionInterface $e) {
             throw new RdapRemoteRequestException(
                 $e->getMessage(),
-                (int) $e->getCode(),
+                $e->getCode(),
                 $e,
             );
         }
