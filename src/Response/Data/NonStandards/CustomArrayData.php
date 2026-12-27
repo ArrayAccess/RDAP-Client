@@ -76,19 +76,14 @@ class CustomArrayData implements RdapResponseDataInterface
      */
     public function getPlainData(): array
     {
-        /** @noinspection DuplicatedCode */
         $values = [];
-        foreach ($this->getValues() as $key => $value) {
-            if ($value instanceof RdapResponseDataInterface) {
-                $name = $value->getName();
-                if ($name === null) {
-                    $values[] = $value->getPlainData();
-                    continue;
-                }
-                $values[$name] = $value->getPlainData();
+        foreach ($this->getValues() as $value) {
+            $name = $value->getName();
+            if ($name === null) {
+                $values[] = $value->getPlainData();
                 continue;
             }
-            $values[$key] = $value;
+            $values[$name] = $value->getPlainData();
         }
         return $values;
     }

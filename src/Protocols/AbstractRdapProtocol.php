@@ -66,7 +66,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
             try {
                 return $serviceClass::fromJson($content, $url);
             } catch (InvalidServiceDefinitionException) {
-                $cache?->delete($cacheKey);
+                $cache->delete($cacheKey);
             }
         }
 
