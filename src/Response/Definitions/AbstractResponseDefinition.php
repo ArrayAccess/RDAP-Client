@@ -88,7 +88,6 @@ use ArrayAccess\RdapClient\Response\Data\Value;
 use ArrayAccess\RdapClient\Response\Data\VcardArray;
 use ArrayAccess\RdapClient\Response\Data\ZoneSigned;
 use ArrayAccess\RdapClient\Response\Traits\AssertionTrait;
-use Throwable;
 
 use function array_filter;
 use function array_shift;
@@ -628,77 +627,72 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                         $depth + 1,
                     );
                 }
-                try {
-                    $data = match ($keyName) {
-                        EntityDefinitionObjectClassName::class => new EntityDefinitionObjectClassName(
-                            ...array_values(
-                                array_filter($values, static function ($item) {
-                                    return $item instanceof RdapResponseDataNamedInterface;
-                                }),
-                            ),
-                        ),
-                        RemarksDefinition::class => new RemarksDefinition(...array_values(
+                $data = match ($keyName) {
+                    EntityDefinitionObjectClassName::class => new EntityDefinitionObjectClassName(
+                        ...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
                             }),
-                        )),
-                        NetworksDefinition::class => new NetworksDefinition(...array_values(
+                        ),
+                    ),
+                    RemarksDefinition::class => new RemarksDefinition(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    NetworksDefinition::class => new NetworksDefinition(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    NamedRecursiveObjectData::class => new NamedRecursiveObjectData(
+                        ...array_values(
+                            array_filter($values, static function ($item) {
+                                return $item instanceof RdapResponseDataNamedInterface
+                                    || $item instanceof RdapResponseDataStringableInterface;
+                            }),
+                        ),
+                    ),
+                    EventsCollection::class => new EventsCollection(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof EventActor
+                                || $item instanceof EventAction
+                                || $item instanceof EventDate
+                                || $item instanceof Links;
+                        }),
+                    )),
+                    NoticesDefinition::class => new NoticesDefinition(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    NameServersDefinition::class => new NameServersDefinition(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    DomainDefinitionObjectClassName::class => new DomainDefinitionObjectClassName(
+                        ...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
                             }),
-                        )),
-                        NamedRecursiveObjectData::class => new NamedRecursiveObjectData(
-                            ...array_values(
-                                array_filter($values, static function ($item) {
-                                    return $item instanceof RdapResponseDataNamedInterface
-                                        || $item instanceof RdapResponseDataStringableInterface;
-                                }),
-                            ),
                         ),
-                        EventsCollection::class => new EventsCollection(...array_values(
-                            array_filter($values, static function ($item) {
-                                return $item instanceof EventActor
-                                    || $item instanceof EventAction
-                                    || $item instanceof EventDate
-                                    || $item instanceof Links;
-                            }),
-                        )),
-                        NoticesDefinition::class => new NoticesDefinition(...array_values(
+                    ),
+                    NameserverDefinitionObjectClassName::class => new NameserverDefinitionObjectClassName(
+                        ...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
                             }),
-                        )),
-                        NameServersDefinition::class => new NameServersDefinition(...array_values(
+                        ),
+                    ),
+                    DsDataDefinition::class => new DsDataDefinition(
+                        ...array_values(
                             array_filter($values, static function ($item) {
                                 return $item instanceof RdapResponseDataNamedInterface;
                             }),
-                        )),
-                        DomainDefinitionObjectClassName::class => new DomainDefinitionObjectClassName(
-                            ...array_values(
-                                array_filter($values, static function ($item) {
-                                    return $item instanceof RdapResponseDataNamedInterface;
-                                }),
-                            ),
                         ),
-                        NameserverDefinitionObjectClassName::class => new NameserverDefinitionObjectClassName(
-                            ...array_values(
-                                array_filter($values, static function ($item) {
-                                    return $item instanceof RdapResponseDataNamedInterface;
-                                }),
-                            ),
-                        ),
-                        DsDataDefinition::class => new DsDataDefinition(
-                            ...array_values(
-                                array_filter($values, static function ($item) {
-                                    return $item instanceof RdapResponseDataNamedInterface;
-                                }),
-                            ),
-                        ),
-                    };
-                } catch (Throwable) {
-                    print_r($values);
-                    exit;
-                }
+                    ),
+                };
                 break;
             default:
                 if ($this->rdapConformance?->containPrefixHint($keyName) === true) {
