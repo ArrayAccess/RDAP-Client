@@ -9,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use function array_filter;
 use function implode;
 use function is_array;
+use function is_numeric;
 use function is_string;
 
 /**
@@ -59,14 +60,15 @@ class RdapResponseException extends RdapRemoteRequestException
      */
     public static function fromResponse(array $response, ?ResponseInterface $httpResponse = null): self
     {
-        $code = isset($response['errorCode']) ? (int) $response['errorCode'] : 0;
+        $errorCode = $response['errorCode'] ?? null;
+        $code = is_numeric($errorCode) ? (int) $errorCode : 0;
         $title = is_string($response['title'] ?? null) ? $response['title'] : '';
         $description = '';
         if (isset($response['description'])) {
             if (is_string($response['description'])) {
                 $description = $response['description'];
             } elseif (is_array($response['description'])) {
-                $description = implode(' ', $response['description']);
+                $description = implode(' ', array_filter($response['description'], is_string(...)));
             }
         }
 

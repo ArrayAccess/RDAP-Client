@@ -11,6 +11,7 @@ use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\AsnResponse;
+use ArrayAccess\RdapClient\Response\Data\Definitions\PublicIdsDefinitions;
 use ArrayAccess\RdapClient\Response\Definitions\AsnDefinition;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
@@ -351,6 +352,21 @@ final class ClientTest extends TestCase
         yield 'language of a link' => [
             ['links' => [['href' => 'https://example.com/', 'hreflang' => 1]]],
             'Key value of "hreflang" must be as an array. Type of "int" given.',
+        ];
+
+        yield 'IP addresses' => [
+            ['nameservers' => [['ipAddresses' => ['v4' => '192.0.2.1']]]],
+            'Key value of "v4" must be as an array. Type of "string" given.',
+        ];
+
+        yield 'public identifier' => [
+            ['publicIds' => ['IANA Registrar ID']],
+            sprintf('Key value of "%s" must be as an array. Type of "string" given.', PublicIdsDefinitions::class),
+        ];
+
+        yield 'type of a vCard property' => [
+            ['entities' => [['vcardArray' => ['vcard', [['fn', [], 1, 'Example']]]]]],
+            'Argument must be as a string. Type of "int" given.',
         ];
     }
 
