@@ -7,7 +7,6 @@ namespace ArrayAccess\RdapClient\Response\Traits;
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Exceptions\MismatchDataBehaviorException;
 
-use function is_a;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -278,7 +277,7 @@ trait AssertionTrait
     private function assertInstanceOf(mixed $item, string|object $instance, ?string $key = null): void
     {
         $instance = is_object($instance) ? $instance::class : $instance;
-        if (!is_a($item, $instance)) {
+        if (!$item instanceof $instance) {
             throw new InvalidDataTypeException(
                 $key !== null ? sprintf(
                     'Key values of "%s" must be instance of "%s". "%s" given.',

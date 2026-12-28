@@ -7,8 +7,8 @@ namespace ArrayAccess\RdapClient\Interfaces\ResponseData;
 use IteratorAggregate;
 
 /**
- * @template TKey
- * @template TValue
+ * @template-covariant TKey
+ * @template-covariant TValue
  * @template-extends IteratorAggregate<TKey, TValue>
  */
 interface RdapResponseDataConformanceDataInterface extends

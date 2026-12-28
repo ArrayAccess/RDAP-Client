@@ -9,9 +9,10 @@ use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterfac
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomNamedData;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomUnnamedArrayData;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomUnNamedData;
+use Traversable;
 
 use function is_array;
-use function is_iterable;
+use function iterator_to_array;
 
 class RdapCustomConformanceData implements RdapResponseDataNamedInterface
 {
@@ -25,7 +26,11 @@ class RdapCustomConformanceData implements RdapResponseDataNamedInterface
         protected string $name,
         mixed $data,
     ) {
-        if (is_array($data) || is_iterable($data)) {
+        if ($data instanceof Traversable) {
+            $data = iterator_to_array($data);
+        }
+
+        if (is_array($data)) {
             $values = [];
             foreach ($data as $key => $datum) {
                 $values[] = new CustomNamedData($key, $datum);

@@ -60,6 +60,10 @@ final class ArrayCache implements CacheInterface
     public function setMultiple(iterable $values, int|DateInterval|null $ttl = null): bool
     {
         foreach ($values as $key => $value) {
+            if (!is_string($key) && !is_int($key)) {
+                return false;
+            }
+
             $this->set((string) $key, $value);
         }
 

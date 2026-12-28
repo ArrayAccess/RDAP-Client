@@ -9,6 +9,9 @@ use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecur
 use ArrayAccess\RdapClient\Response\Data\NonStandards\UnnamedStringData;
 use Stringable;
 
+/**
+ * @extends AbstractRdapResponseDataRecursiveArrayEmptyName<list<RdapResponseDataStringableEmptyNameInterface>>
+ */
 class UnnamedRecursiveArrayEmptyNameData extends AbstractRdapResponseDataRecursiveArrayEmptyName
 {
     public function __construct(string|Stringable ...$data)
@@ -21,13 +24,5 @@ class UnnamedRecursiveArrayEmptyNameData extends AbstractRdapResponseDataRecursi
             }
             $this->values[] = new UnnamedStringData((string) $item);
         }
-    }
-
-    /**
-     * @return array<UnnamedStringData|RdapResponseDataStringableEmptyNameInterface>
-     */
-    public function getValues(): array
-    {
-        return parent::getValues();
     }
 }
