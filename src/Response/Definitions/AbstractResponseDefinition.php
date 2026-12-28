@@ -345,7 +345,10 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 break;
             case 'startAutnum':
             case 'endAutnum':
-                $this->assertNumeric($valueData, $keyName);
+                if (is_string($valueData) && preg_match('/\A\d+\z/', $valueData) === 1) {
+                    $valueData = (int) $valueData;
+                }
+                $this->assertInteger($valueData, $keyName);
                 $data = match ($keyName) {
                     'startAutnum' => new StartAutNum($valueData),
                     'endAutnum' => new EndAutNum($valueData),
