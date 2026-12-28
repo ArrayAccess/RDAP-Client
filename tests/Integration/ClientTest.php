@@ -19,6 +19,7 @@ use ArrayAccess\RdapClient\Tests\Double\ArrayCache;
 use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
 
@@ -304,6 +305,55 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testLinksAreRead(): void
+    {
+        $this->http->withFile(
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/verisign-domain-example.com.json',
+        );
+
+        $links = $this->lookup('example.com')->getDefinition()->getLinks()?->getLinks() ?? [];
+
+        self::assertCount(1, $links);
+        self::assertSame('self', $links[0]->getRel()?->getPlainData());
+        self::assertSame('https://rdap.verisign.com/com/v1/domain/example.com', $links[0]->getHref()?->getPlainData());
+    }
+
+    public function testLinkLanguageGivenAsStringIsRead(): void
+    {
+        $this->withDomain(['links' => [['href' => 'https://example.com/', 'hreflang' => 'en']]]);
+
+        self::assertSame(
+            '{"objectClassName":"domain","links":[{"href":"https://example.com/","hreflang":["en"]}]}',
+            (string) $this->lookup('example.com')->getDefinition(),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    #[DataProvider('provideMalformedResponses')]
+    public function testMalformedResponseFails(array $response, string $message): void
+    {
+        $this->withDomain($response);
+
+        $this->expectException(InvalidDataTypeException::class);
+        $this->expectExceptionMessageIs($message);
+
+        $this->lookup('example.com')->getDefinition();
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function provideMalformedResponses(): iterable
+    {
+        yield 'language of a link' => [
+            ['links' => [['href' => 'https://example.com/', 'hreflang' => 1]]],
+            'Key value of "hreflang" must be as an array. Type of "int" given.',
+        ];
+    }
+
     private function withAutnum(string $number): void
     {
         $body = file_get_contents(__DIR__ . '/../Fixtures/rdap/ripe-autnum-3333.json');
@@ -311,6 +361,17 @@ final class ClientTest extends TestCase
         $this->http->withBody(
             'https://rdap.db.ripe.net/autnum/3333',
             str_replace('"startAutnum" : 3333', '"startAutnum" : ' . $number, $body),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    private function withDomain(array $response): void
+    {
+        $this->http->withBody(
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            json_encode(['objectClassName' => 'domain', ...$response], JSON_THROW_ON_ERROR),
         );
     }
 

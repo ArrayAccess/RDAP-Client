@@ -366,36 +366,13 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     'algorithm' => new Algorithm($valueData),
                 };
                 break;
-            case 'link':
+            case 'hreflang':
+                if (is_string($valueData)) {
+                    $valueData = [$valueData];
+                }
                 $this->assertArray($valueData, $keyName);
-                $this->assertArrayStringKey($valueData, $keyName);
-                $hrefLang = $valueData['hreflang'] ?? null;
-                if ($hrefLang !== null) {
-                    $this->assertArrayStringValue($hrefLang);
-                }
-                unset($valueData['hreflang']);
                 $this->assertArrayStringValue($valueData, $keyName);
-                $values = [];
-                foreach ($valueData as $keyName => $item) {
-                    $values[] = $this->createObject(
-                        $keyName,
-                        $item,
-                        $depth,
-                    );
-                }
-                if ($hrefLang !== null) {
-                    $values[] = new HrefLang(...$hrefLang);
-                }
-                $values = array_filter($values, static function ($item) {
-                    return $item instanceof HrefLang || $item instanceof Value
-                        || $item instanceof Rel
-                        || $item instanceof Href
-                        || $item instanceof Title
-                        || $item instanceof Media
-                        || $item instanceof Type;
-                });
-                $values = array_values($values);
-                $data = new Link(...$values);
+                $data = new HrefLang(...array_values($valueData));
                 break;
             case 'type':
             case 'value':
@@ -652,6 +629,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     return $item instanceof RdapResponseDataNamedInterface;
                 })));
                 break;
+            case Link::class:
             case EventsCollection::class:
             case RemarksDefinition::class:
             case NetworksDefinition::class:
@@ -673,6 +651,17 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     );
                 }
                 $data = match ($keyName) {
+                    Link::class => new Link(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof HrefLang
+                                || $item instanceof Value
+                                || $item instanceof Rel
+                                || $item instanceof Href
+                                || $item instanceof Title
+                                || $item instanceof Media
+                                || $item instanceof Type;
+                        }),
+                    )),
                     EntityDefinitionObjectClassName::class => new EntityDefinitionObjectClassName(
                         ...array_values(
                             array_filter($values, static function ($item) {
