@@ -118,7 +118,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
 
     /**
      * The RDAP conformance data
-     * @var RdapResponseDataConformanceDataInterface<array-key, mixed>|null $rdapConformanceData
+     * @var RdapResponseDataConformanceDataInterface<string, RdapResponseDataInterface>|null $rdapConformanceData
      */
     protected ?RdapResponseDataConformanceDataInterface $rdapConformanceData = null;
 

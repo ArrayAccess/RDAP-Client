@@ -43,10 +43,22 @@ abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResp
      */
     public function getObjectClassName(): ObjectClassName
     {
-        $objectClassName = $this->values['objectClassName'] ?? null;
+        return $this->find('objectClassName', ObjectClassName::class)
+            ?? new ObjectClassName($this->getExpectedObjectClass()->value);
+    }
 
-        return $objectClassName instanceof ObjectClassName
-            ? $objectClassName
-            : new ObjectClassName($this->getExpectedObjectClass()->value);
+    /**
+     * Get the data of a key, when it is of the expected class
+     *
+     * @template T of RdapResponseDataNamedInterface
+     * @param string $key
+     * @param class-string<T> $class
+     * @return T|null null when the key is missing, or holds another data
+     */
+    protected function find(string $key, string $class): ?RdapResponseDataNamedInterface
+    {
+        $data = $this->values[$key] ?? null;
+
+        return $data instanceof $class ? $data : null;
     }
 }

@@ -24,7 +24,7 @@ class NameServersDefinition extends AbstractObjectiveClassNameDataDefinition
      */
     public function getLdhName(): ?LdhName
     {
-        return $this->values['ldhName'] ?? null;
+        return $this->find('ldhName', LdhName::class);
     }
 
     /**
@@ -32,6 +32,6 @@ class NameServersDefinition extends AbstractObjectiveClassNameDataDefinition
      */
     public function getIpAddresses(): ?IpAddresses
     {
-        return $this->values['ipAddresses'] ?? null;
+        return $this->find('ipAddresses', IpAddresses::class);
     }
 }

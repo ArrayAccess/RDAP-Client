@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableEmptyNameInterface;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveNamed;
 
 use function str_starts_with;
@@ -23,7 +24,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
     }
 
     /**
-     * @return array<array-key, mixed>
+     * @return list<RdapResponseDataStringableEmptyNameInterface>
      */
     public function getHints(): array
     {
@@ -57,7 +58,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
     {
         $hints = [];
         foreach ($this->getHints() as $hint) {
-            $hints[] = (string) $hint;
+            $hints[] = $hint->getStringData();
         }
         return $hints;
     }

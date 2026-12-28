@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use ArrayAccess\RdapClient\Response\Traits\PlainDataTraits;
@@ -70,8 +70,8 @@ abstract class AbstractArrayOrStringData implements RdapResponseDataNamedInterfa
             return self::plainDataOf($this->values);
         }
 
-        return $this->values instanceof RdapResponseDataInterface
-            ? $this->values->getPlainData()
+        return $this->values instanceof RdapResponseDataStringableInterface
+            ? $this->values->getStringData()
             : $this->values;
     }
 }

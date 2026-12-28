@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Interfaces;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceDataInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataConformanceInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataErrorCodeInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataObjectDataClassNameInterface;
@@ -44,7 +45,7 @@ interface RdapResponseDefinitionInterface extends Stringable, JsonSerializable
 
     /**
      * Get the RDAP Conformance Data
-     * @return RdapResponseDataConformanceDataInterface<array-key, mixed>|null
+     * @return RdapResponseDataConformanceDataInterface<string, RdapResponseDataInterface>|null
      */
     public function getRdapConformanceData(): ?RdapResponseDataConformanceDataInterface;
 
