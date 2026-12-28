@@ -27,9 +27,9 @@ class Link extends AbstractRdapResponseDataRecursiveArray implements IteratorAgg
     protected string $name = 'link';
 
     /**
-     * @var array<"value"|"rel"|"href"|"hreflang"|"title"|"media"|"type">
+     * @var array<string>|null $allowedKeys
      */
-    protected array $allowedKeys = [
+    protected ?array $allowedKeys = [
         'value',
         'rel',
         'href',

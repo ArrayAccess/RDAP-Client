@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Traits;
 
-use function is_array;
-use function property_exists;
-
 trait AllowedKeyDataTraits
 {
     /**
-     * @return ?array<array-key, string>
+     * @var array<string>|null $allowedKeys The keys the data may hold, or null when any key is allowed
+     */
+    protected ?array $allowedKeys = null;
+
+    /**
+     * Get the keys the data may hold
+     *
+     * @return array<string>|null null when any key is allowed
      */
     public function getAllowedKeys(): ?array
     {
-        if (property_exists($this, 'allowedKeys') && is_array($this->allowedKeys)) {
-            return $this->allowedKeys;
-        }
-        return null;
+        return $this->allowedKeys;
     }
 }

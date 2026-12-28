@@ -74,6 +74,10 @@ A subclass of `AbstractObjectiveClassNameDataDefinition` implements `getExpected
 
 The constructor of `Response\Data\Definitions\PublicIdsDefinitions` takes `RdapResponseDataNamedInterface` data only, as each data is kept under its name.
 
+### `$allowedKeys` is declared by `AllowedKeyDataTraits`
+
+The response data get `protected ?array $allowedKeys = null` from `AllowedKeyDataTraits`: a data that redefines it must declare it `?array` too, and not `array`. `VCardDefinition` no longer lists `null` among its allowed keys, which are strings.
+
 ### Each bootstrap service implements `fromJson()`
 
 `AbstractRdapService::fromJson()` is abstract, as it could not build the abstract class itself: a service extending `AbstractRdapService` implements it, usually as `return new static(...self::decodeBootstrap($json, $source));`.
