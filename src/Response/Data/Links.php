@@ -8,6 +8,9 @@ use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecur
 
 use function array_values;
 
+/**
+ * @extends AbstractRdapResponseDataRecursiveArray<list<Link>>
+ */
 class Links extends AbstractRdapResponseDataRecursiveArray
 {
     /**
@@ -25,7 +28,7 @@ class Links extends AbstractRdapResponseDataRecursiveArray
     }
 
     /**
-     * @return array<Link>
+     * @return list<Link>
      */
     public function getLinks(): array
     {
