@@ -388,7 +388,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $this->assertArrayStringKey($valueData, $keyName);
                 $values = [];
                 foreach ($valueData as $key => $item) {
-                    $this->assertArrayStringValue($item);
+                    $this->assertArray($item, $key);
+                    $this->assertArrayStringValue($item, $key);
                     if ($key === 'v4') {
                         $values[] = new Ipv4(...$item);
                         continue;
@@ -574,26 +575,24 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $this->assertArray($object);
                 // 3 -> type value
                 $typeValue = array_shift($valueData);
+                $this->assertString($typeValue);
                 // should not empty
-                // $valueData = array_values($valueData);
                 $this->assertCountGreaterThan($valueData, 0);
-                foreach ($valueData as $val) {
-                    $this->assertStringOrArray($val);
+                $values = [];
+                foreach ($valueData as $item) {
+                    $this->assertStringOrArray($item);
+                    $values[] = $item;
                 }
-
-                /**
-                 * @var VCardParameters $object
-                 */
-                $object = $this->createObject(
+                $parameters = $this->createObject(
                     VCardParameters::class,
                     $object,
                     $depth + 1,
                 );
                 $data = new VCardDefinition(
                     $name,
-                    $object,
+                    self::expect($parameters, VCardParameters::class),
                     $typeValue,
-                    ...$valueData,
+                    ...$values,
                 );
                 break;
             case VCardsDefinitions::class:
@@ -615,6 +614,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 })));
                 break;
             case PublicIdsDefinitions::class:
+                $this->assertArray($valueData, $keyName);
                 $this->assertArrayStringValue($valueData, $keyName);
                 $this->assertArrayStringKey($valueData, $keyName);
                 $values = [];
