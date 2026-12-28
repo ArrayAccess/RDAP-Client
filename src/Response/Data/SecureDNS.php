@@ -14,9 +14,9 @@ class SecureDNS extends AbstractRdapResponseDataRecursiveArray
     protected string $name = 'secureDNS';
 
     /**
-     * @var string[] $allowedKeys
+     * @var array<string>|null $allowedKeys
      */
-    protected array $allowedKeys = [
+    protected ?array $allowedKeys = [
         'delegationSigned',
         'ZoneSigned',
     ];

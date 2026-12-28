@@ -22,11 +22,6 @@ class Events extends AbstractRdapResponseDataRecursiveArray implements IteratorA
     protected string $name = 'events';
 
     /**
-     * @var ?array<string>
-     */
-    protected ?array $allowedKeys = null;
-
-    /**
      * @var array<array-key, EventsCollection>
      */
     protected array $values = [];

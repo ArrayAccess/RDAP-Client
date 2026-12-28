@@ -25,9 +25,9 @@ use Traversable;
 class EventsCollection extends AbstractRdapResponseDataRecursiveArrayEmptyName implements IteratorAggregate
 {
     /**
-     * @var array<array-key, string> $allowedKeys
+     * @var array<string>|null $allowedKeys
      */
-    protected array $allowedKeys = [
+    protected ?array $allowedKeys = [
         'eventAction', // required
         'eventActor',
         'eventDate', // required

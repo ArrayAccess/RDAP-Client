@@ -21,13 +21,12 @@ use Stringable;
 class VCardDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName implements IteratorAggregate
 {
     /**
-     * @var array<array-key, string|null> $allowedKeys
+     * @var array<string>|null $allowedKeys
      */
-    protected array $allowedKeys = [
+    protected ?array $allowedKeys = [
         'type',
         'label',
         'identifier',
-        null,
     ];
 
     /**

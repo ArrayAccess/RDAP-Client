@@ -17,11 +17,6 @@ class PublicIds extends AbstractRdapResponseDataRecursiveArray
     protected string $name = 'publicIds';
 
     /**
-     * @var array<array-key, string>|null $allowedKeys
-     */
-    protected ?array $allowedKeys = null;
-
-    /**
      * @param PublicIdsDefinitions ...$data
      */
     public function __construct(PublicIdsDefinitions ...$data)

@@ -17,11 +17,6 @@ class AsEventActor extends AbstractRdapResponseDataRecursiveArray
     protected string $name = 'asEventActor';
 
     /**
-     * @var array<string>|null
-     */
-    protected ?array $allowedKeys = null;
-
-    /**
      * @param EventsCollection ...$data
      */
     public function __construct(EventsCollection ...$data)
