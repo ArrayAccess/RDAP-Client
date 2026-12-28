@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Tests\Integration;
 
 use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\AsnResponse;
+use ArrayAccess\RdapClient\Response\Definitions\AsnDefinition;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
 use ArrayAccess\RdapClient\Response\Ipv6Response;
@@ -92,6 +94,25 @@ final class ClientTest extends TestCase
         self::assertInstanceOf(AsnResponse::class, $response);
         self::assertSame('AS3333', $response->getDefinition()->getHandle()?->getPlainData());
         self::assertSame('RIPE-NCC-AS', $response->getDefinition()->getName()?->getPlainData());
+    }
+
+    public function testAsNumberGivenAsStringIsRead(): void
+    {
+        $this->withAutnum('"3333"');
+
+        $definition = $this->lookup('AS3333')->getDefinition();
+
+        self::assertInstanceOf(AsnDefinition::class, $definition);
+        self::assertSame(3333, $definition->getStartAutnum()?->getPlainData());
+    }
+
+    public function testAsNumberThatIsNotAnIntegerFails(): void
+    {
+        $this->withAutnum('3333.5');
+
+        $this->expectException(InvalidDataTypeException::class);
+
+        $this->lookup('AS3333')->getDefinition();
     }
 
     public function testDomainLookup(): void
@@ -280,6 +301,16 @@ final class ClientTest extends TestCase
         self::assertSame(
             ['https://data.iana.org/rdap/ipv4.json', 'https://rdap.db.ripe.net/ip/193.0.6.139'],
             $this->http->getRequestedUrls(),
+        );
+    }
+
+    private function withAutnum(string $number): void
+    {
+        $body = file_get_contents(__DIR__ . '/../Fixtures/rdap/ripe-autnum-3333.json');
+        self::assertIsString($body);
+        $this->http->withBody(
+            'https://rdap.db.ripe.net/autnum/3333',
+            str_replace('"startAutnum" : 3333', '"startAutnum" : ' . $number, $body),
         );
     }
 
