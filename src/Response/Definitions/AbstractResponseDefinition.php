@@ -205,6 +205,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 );
             }
 
+            // some servers send null for a member they have no value for
+            if ($item === null) {
+                continue;
+            }
+
             $data = $this->createObject($key, $item, 0);
             if (property_exists($this, $key)
                 && !in_array($key, ['relatedRequest', 'rdapConformanceData', 'rdapResponseObject'])
@@ -615,6 +620,9 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 $this->assertArrayStringKey($valueData, $keyName);
                 $values = [];
                 foreach ($valueData as $key => $item) {
+                    if ($item === null) {
+                        continue;
+                    }
                     $values[] = $this->createObject(
                         $key,
                         $item,
@@ -719,15 +727,6 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 break;
         }
 
-        if ($depth > 0 && $data->rootOnly()) {
-            throw new InvalidDataTypeException(
-                sprintf(
-                    'Data "%s" only allowed in root object. Data tree is on depth "%d"',
-                    $data->getName(),
-                    $depth + 1
-                )
-            );
-        }
         return $data;
     }
 

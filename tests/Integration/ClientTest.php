@@ -177,6 +177,28 @@ final class ClientTest extends TestCase
         self::assertFalse($conformance->containPrefixHint('redacted'));
     }
 
+    public function testNullMemberIsMissing(): void
+    {
+        self::assertSame(
+            '{"objectClassName":"domain","entities":[{"objectClassName":"entity"}]}',
+            (string) $this->lookupDomain([
+                'port43' => null,
+                'lang' => null,
+                'entities' => [['objectClassName' => 'entity', 'handle' => null]],
+            ])
+        );
+    }
+
+    public function testRootMemberRepeatedInANestedObjectIsKept(): void
+    {
+        $network = ['handle' => 'A', 'notices' => [['title' => 'Terms']], 'rdapConformance' => ['rdap_level_0']];
+
+        self::assertStringContainsString(
+            (string) json_encode($network),
+            (string) $this->lookupDomain(['entities' => [['networks' => [$network]]]])
+        );
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
