@@ -74,6 +74,10 @@ A subclass of `AbstractObjectiveClassNameDataDefinition` implements `getExpected
 
 The constructor of `Response\Data\Definitions\PublicIdsDefinitions` takes `RdapResponseDataNamedInterface` data only, as each data is kept under its name.
 
+### The response definitions give the remarks
+
+`RdapResponseDefinitionInterface` declares `getRemarks(): ?Remarks`: a class implementing it without extending `AbstractResponseDefinition` must add this method.
+
 ### `$allowedKeys` is declared by `AllowedKeyDataTraits`
 
 The response data get `protected ?array $allowedKeys = null` from `AllowedKeyDataTraits`: a data that redefines it must declare it `?array` too, and not `array`. `VCardDefinition` no longer lists `null` among its allowed keys, which are strings.
