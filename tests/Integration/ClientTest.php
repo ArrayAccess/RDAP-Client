@@ -139,6 +139,44 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testExtensionMemberIsReadBeforeTheConformance(): void
+    {
+        $definition = $this->lookupFile(
+            '193.0.6.139',
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            'rdap/ripe-ip-193.0.6.139.json'
+        );
+
+        self::assertSame(
+            ['v4prefix' => '193.0.0.0', 'length' => 21],
+            $definition->getRdapConformanceData()?->getPlainData()['cidr0_cidrs'][0] ?? null
+        );
+    }
+
+    public function testExtensionMemberOfANestedObjectStaysInIt(): void
+    {
+        $definition = $this->lookupDomain([
+            'rdapConformance' => ['example'],
+            'entities' => [['objectClassName' => 'entity', 'example_level' => 3, 'example_tags' => ['a']]],
+        ]);
+
+        self::assertNull($definition->getRdapConformanceData());
+        self::assertSame(
+            '[{"objectClassName":"entity","example_level":3,"example_tags":["a"]}]',
+            json_encode($definition->getEntities())
+        );
+    }
+
+    public function testConformanceTellsWhenItLacksAHint(): void
+    {
+        $conformance = $this->lookupDomain(['rdapConformance' => ['rdap_level_0', 'cidr0']])->getRdapConformance();
+
+        self::assertTrue($conformance?->containHint('cidr0'));
+        self::assertFalse($conformance->containHint('redacted'));
+        self::assertTrue($conformance->containPrefixHint('rdap_level'));
+        self::assertFalse($conformance->containPrefixHint('redacted'));
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));

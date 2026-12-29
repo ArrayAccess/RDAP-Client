@@ -694,7 +694,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 }
                 break;
             default:
-                if ($this->rdapConformance?->containPrefixHint($keyName)) {
+                // the member of a nested object stays in it, and does not join those of the root
+                if ($depth === 0) {
                     $this->rdapConformanceData ??= new RdapCustomConformanceDataCollection();
                     $data = $this->rdapConformanceData->addFromData(
                         $keyName,

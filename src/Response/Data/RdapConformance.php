@@ -50,7 +50,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
                 return true;
             }
         }
-        return true;
+        return false;
     }
 
     /**
@@ -65,7 +65,7 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
                 return true;
             }
         }
-        return true;
+        return false;
     }
 
     /**
