@@ -4,9 +4,10 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data\NonStandards;
 
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 
-class CustomArrayData implements RdapResponseDataInterface
+class CustomArrayData implements RdapResponseDataInterface, RdapResponseDataNamedInterface
 {
     use AllowedKeyDataTraits;
 
