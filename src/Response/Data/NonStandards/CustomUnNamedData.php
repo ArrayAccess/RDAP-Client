@@ -58,9 +58,9 @@ class CustomUnNamedData implements RdapResponseDataInterface
     }
 
     /**
-     * @return array<array-key, mixed>
+     * @return mixed
      */
-    public function getPlainData(): array
+    public function getPlainData(): mixed
     {
         /** @noinspection DuplicatedCode */
         if (is_array($this->values)) {

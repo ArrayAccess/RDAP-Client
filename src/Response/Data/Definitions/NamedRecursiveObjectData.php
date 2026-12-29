@@ -10,6 +10,16 @@ use ArrayAccess\RdapClient\Response\Data\NonStandards\ObjectData;
 
 class NamedRecursiveObjectData extends AbstractRdapResponseDataRecursiveNamed
 {
+    /**
+     * @var string $name The parameters of a vCard property have no name
+     */
+    protected string $name = '';
+
+    /**
+     * Constructor
+     *
+     * @param RdapResponseDataNamedInterface|RdapResponseDataStringableInterface ...$data
+     */
     public function __construct(
         RdapResponseDataNamedInterface|RdapResponseDataStringableInterface ...$data
     ) {
