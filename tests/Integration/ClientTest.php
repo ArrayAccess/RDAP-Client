@@ -109,6 +109,28 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testVcardParametersKeepTheirNames(): void
+    {
+        $card = ['vcard', [['tel', ['type' => 'voice'], 'uri', 'tel:+1.2025550100']]];
+        $entities = $this->lookupDomain(['entities' => [['vcardArray' => $card]]])->getEntities();
+
+        self::assertStringContainsString('["tel",{"type":"voice"},"uri","tel:+1.2025550100"]', (string) json_encode(
+            $entities,
+            JSON_UNESCAPED_SLASHES
+        ));
+        self::assertStringContainsString('["tel",{"type":"voice"},"uri","tel:+1.2025550100"]', (string) json_encode(
+            $entities?->getPlainData(),
+            JSON_UNESCAPED_SLASHES
+        ));
+    }
+
+    public function testPlainDataOfAScalarExtension(): void
+    {
+        $definition = $this->lookupDomain(['rdapConformance' => ['example'], 'example_level' => 3]);
+
+        self::assertSame(['example_level' => 3], $definition->getRdapConformanceData()?->getPlainData());
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));

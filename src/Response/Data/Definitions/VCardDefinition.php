@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Definitions;
 
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArrayEmptyName;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\EmptyObject;
 use IteratorAggregate;
 use Stringable;
+use function array_map;
+use function array_values;
 
 /**
  * @template-implements IteratorAggregate<array{
@@ -50,5 +53,20 @@ class VCardDefinition extends AbstractRdapResponseDataRecursiveArrayEmptyName im
         foreach ($values as $value) {
             $this->values[] = $value instanceof Stringable ? (string) $value : $value;
         }
+    }
+
+    /**
+     * Get the plain data, whose items are told apart by their position
+     *
+     * @return array<array-key, mixed>
+     */
+    public function getPlainData(): array
+    {
+        return array_map(
+            static fn (mixed $value): mixed => $value instanceof RdapResponseDataInterface
+                ? $value->getPlainData()
+                : $value,
+            array_values($this->values)
+        );
     }
 }
