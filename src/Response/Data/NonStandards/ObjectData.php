@@ -82,7 +82,7 @@ class ObjectData implements RdapResponseDataInterface
         $data = new stdClass();
         foreach (get_object_vars($this->values) as $key => $item) {
             if ($item instanceof RdapResponseDataInterface) {
-                $data->$key = $item->getPlainData();
+                $data->{$key} = $item->getPlainData();
             }
         }
         return $data;
