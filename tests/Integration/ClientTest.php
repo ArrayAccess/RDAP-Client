@@ -14,6 +14,7 @@ use ArrayAccess\RdapClient\Response\AsnResponse;
 use ArrayAccess\RdapClient\Response\Data\Definitions\PublicIdsDefinitions;
 use ArrayAccess\RdapClient\Response\Data\EventDate;
 use ArrayAccess\RdapClient\Response\Definitions\AsnDefinition;
+use ArrayAccess\RdapClient\Response\Definitions\DomainDefinition;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
 use ArrayAccess\RdapClient\Response\Ipv6Response;
@@ -358,6 +359,46 @@ final class ClientTest extends TestCase
             'https://rdap.verisign.com/com/v1/domain/example.com',
             'rdap/verisign-domain-example.com.json',
         ];
+
+        yield 'internationalized domain' => [
+            'xn--mnchen-3ya.org',
+            'https://rdap.publicinterestregistry.org/rdap/domain/xn--mnchen-3ya.org',
+            'rdap/pir-domain-xn--mnchen-3ya.org.json',
+        ];
+
+        // the IANA registry lists no server for the reverse zones, so any domain asks for this one
+        yield 'reverse DNS domain' => [
+            'example.com',
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/arin-domain-8.8.8.in-addr.arpa.json',
+        ];
+    }
+
+    public function testVariantsAreRead(): void
+    {
+        $response = [
+            'objectClassName' => 'domain',
+            'unicodeName' => 'fóo.example',
+            'variants' => [
+                [
+                    'relation' => ['registered', 'conjoined'],
+                    'variantNames' => [['ldhName' => 'xn--fo-cka.example', 'unicodeName' => 'fõo.example']],
+                ],
+                [
+                    'relation' => ['unregistered'],
+                    'idnTable' => '.EXAMPLE Swedish',
+                    'variantNames' => [['ldhName' => 'xn--fo-8ja.example', 'unicodeName' => 'fôo.example']],
+                ],
+            ],
+        ];
+        $this->withDomain($response);
+
+        $definition = $this->lookup('example.com')->getDefinition();
+
+        self::assertInstanceOf(DomainDefinition::class, $definition);
+        self::assertSame('fóo.example', $definition->getUnicodeName()?->getPlainData());
+        self::assertCount(2, $definition->getVariants()?->getValues() ?? []);
+        self::assertEquals($response, json_decode((string) $definition, true));
     }
 
     public function testRootMembersRepeatedInNestedObjectAreAccepted(): void
