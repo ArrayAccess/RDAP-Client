@@ -7,12 +7,18 @@ namespace ArrayAccess\RdapClient\Response\Definitions;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
 use ArrayAccess\RdapClient\Response\Data\IpAddresses;
 use ArrayAccess\RdapClient\Response\Data\LdhName;
+use ArrayAccess\RdapClient\Response\Data\Port43;
 
 class NsDefinition extends AbstractResponseDefinition
 {
     protected ?LdhName $ldhName = null;
 
     protected ?IpAddresses $ipAddresses = null;
+
+    /**
+     * @var Port43|null $port43 The WHOIS server
+     */
+    protected ?Port43 $port43 = null;
 
     /**
      * @inheritDoc
@@ -22,6 +28,7 @@ class NsDefinition extends AbstractResponseDefinition
         match ($key) {
             'ldhName' => $this->ldhName = self::expect($data, LdhName::class),
             'ipAddresses' => $this->ipAddresses = self::expect($data, IpAddresses::class),
+            'port43' => $this->port43 = self::expect($data, Port43::class),
             default => parent::fill($key, $data),
         };
     }
@@ -34,5 +41,15 @@ class NsDefinition extends AbstractResponseDefinition
     public function getIpAddresses(): ?IpAddresses
     {
         return $this->ipAddresses;
+    }
+
+    /**
+     * Get the WHOIS server
+     *
+     * @return Port43|null
+     */
+    public function getPort43(): ?Port43
+    {
+        return $this->port43;
     }
 }

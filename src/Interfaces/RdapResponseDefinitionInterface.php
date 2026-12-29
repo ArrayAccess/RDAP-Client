@@ -17,6 +17,7 @@ use ArrayAccess\RdapClient\Response\Data\Lang;
 use ArrayAccess\RdapClient\Response\Data\Links;
 use ArrayAccess\RdapClient\Response\Data\Name;
 use ArrayAccess\RdapClient\Response\Data\Notices;
+use ArrayAccess\RdapClient\Response\Data\Remarks;
 use ArrayAccess\RdapClient\Response\Data\Status;
 use ArrayAccess\RdapClient\Response\Data\Title;
 use JsonSerializable;
@@ -96,6 +97,13 @@ interface RdapResponseDefinitionInterface extends Stringable, JsonSerializable
      * @return Notices|null
      */
     public function getNotices(): ?Notices;
+
+    /**
+     * Get the remarks
+     *
+     * @return Remarks|null
+     */
+    public function getRemarks(): ?Remarks;
 
     /**
      * Get the links

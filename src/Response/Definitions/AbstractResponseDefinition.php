@@ -143,6 +143,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     protected ?Notices $notices = null;
 
     /**
+     * @var Remarks|null $remarks The remarks
+     */
+    protected ?Remarks $remarks = null;
+
+    /**
      * @var Lang|null $lang The lang
      */
     protected ?Lang $lang = null;
@@ -228,6 +233,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             'title' => $this->title = self::expect($data, Title::class),
             'description' => $this->description = self::expect($data, Description::class),
             'notices' => $this->notices = self::expect($data, Notices::class),
+            'remarks' => $this->remarks = self::expect($data, Remarks::class),
             'lang' => $this->lang = self::expect($data, Lang::class),
             'status' => $this->status = self::expect($data, Status::class),
             'links' => $this->links = self::expect($data, Links::class),
@@ -840,6 +846,14 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     public function getNotices(): ?Notices
     {
         return $this->notices;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getRemarks(): ?Remarks
+    {
+        return $this->remarks;
     }
 
     /**
