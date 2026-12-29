@@ -14,7 +14,10 @@ use function trim;
 
 class AsnService extends AbstractRdapService
 {
-    public const MAX_INTEGER = 4294967296;
+    /**
+     * The highest AS number, 2^32 - 1
+     */
+    public const MAX_INTEGER = 4294967295;
 
     /**
      * @inheritDoc
