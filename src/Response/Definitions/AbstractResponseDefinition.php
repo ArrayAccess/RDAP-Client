@@ -178,6 +178,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     protected ?Name $name = null;
 
     /**
+     * @var Remarks|null $remarks The remarks
+     */
+    protected ?Remarks $remarks = null;
+
+    /**
      * @var RdapRequestInterface|false|null $relatedRequest The related request
      */
     protected RdapRequestInterface|false|null $relatedRequest = null;
@@ -869,6 +874,16 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     public function getName(): ?Name
     {
         return $this->name??null;
+    }
+
+    /**
+     * Get the remarks
+     *
+     * @return Remarks|null
+     */
+    public function getRemarks(): ?Remarks
+    {
+        return $this->remarks;
     }
 
     /**
