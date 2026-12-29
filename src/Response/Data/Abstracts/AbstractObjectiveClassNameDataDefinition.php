@@ -13,23 +13,25 @@ abstract class AbstractObjectiveClassNameDataDefinition extends AbstractRdapResp
 {
 
     /**
+     * Constructor
+     *
+     * The expected object class name is used only when the response gives none.
+     *
      * @param RdapResponseDataNamedInterface ...$values
      */
     public function __construct(
         RdapResponseDataNamedInterface ...$values
     ) {
-        $object = $this->getObjectClassName();
+        $this->values = [];
         foreach ($values as $val) {
             $this->values[$val->getName()] = $val;
         }
-        if (!isset($this->values[$object->getName()])
-            || $object->getName() !== $this->values['objectClassName']->getName()
-        ) {
-            $this->values[$object->getName()] = $object;
-        }
+        $this->values['objectClassName'] ??= $this->getObjectClassName();
     }
 
     /**
+     * Get the object class name, as given by the response or else as expected
+     *
      * @return ObjectClassName<T>
      */
     abstract public function getObjectClassName(): ObjectClassName;

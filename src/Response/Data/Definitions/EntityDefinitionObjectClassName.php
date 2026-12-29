@@ -16,6 +16,6 @@ class EntityDefinitionObjectClassName extends AbstractObjectiveClassNameDataDefi
      */
     public function getObjectClassName(): ObjectClassName
     {
-        return $this->values['entity'] ??= new ObjectClassName('entity');
+        return $this->values['objectClassName'] ??= new ObjectClassName('entity');
     }
 }

@@ -16,6 +16,6 @@ class NameserverDefinitionObjectClassName extends AbstractObjectiveClassNameData
      */
     public function getObjectClassName(): ObjectClassName
     {
-        return $this->values['nameserver'] ??= new ObjectClassName('nameserver');
+        return $this->values['objectClassName'] ??= new ObjectClassName('nameserver');
     }
 }

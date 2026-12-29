@@ -16,6 +16,6 @@ class DomainDefinitionObjectClassName extends AbstractObjectiveClassNameDataDefi
      */
     public function getObjectClassName(): ObjectClassName
     {
-        return $this->values['domain'] ??= new ObjectClassName('domain');
+        return $this->values['objectClassName'] ??= new ObjectClassName('domain');
     }
 }
