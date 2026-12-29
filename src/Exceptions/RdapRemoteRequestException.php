@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
 
+use ArrayAccess\RdapClient\Interfaces\RdapExceptionInterface;
 use DateTimeImmutable;
 use DateTimeZone;
 use Psr\Http\Message\ResponseInterface;
@@ -20,7 +21,7 @@ use function trim;
  *
  * The HTTP response, when there is one, gives the status and the `Retry-After` header.
  */
-class RdapRemoteRequestException extends RuntimeException
+class RdapRemoteRequestException extends RuntimeException implements RdapExceptionInterface
 {
     /**
      * HTTP-date formats a `Retry-After` header may use (RFC 9110 section 5.6.7)

@@ -6,10 +6,10 @@ namespace ArrayAccess\RdapClient\Protocols;
 
 use ArrayAccess\RdapClient\Exceptions\MismatchProtocolBehaviorException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
+use ArrayAccess\RdapClient\Exceptions\RdapServerNotFoundException;
 use ArrayAccess\RdapClient\Interfaces\RdapProtocolInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
-use RuntimeException;
 
 use function array_pop;
 use function explode;
@@ -120,7 +120,7 @@ class RdapRequestProtocol implements RdapRequestInterface
         // validate target
         $path = array_pop($targetUrl);
         if ($path === null || $path === '') {
-            throw new RuntimeException(
+            throw new MismatchProtocolBehaviorException(
                 'Could not get RDAP search path from URL',
             );
         }
@@ -146,7 +146,7 @@ class RdapRequestProtocol implements RdapRequestInterface
 
         $this->rdapSearchURL ??= $this->getProtocol()->getFindURL($this->getTarget());
         if ($this->rdapSearchURL === '') {
-            throw new RuntimeException(
+            throw new RdapServerNotFoundException(
                 sprintf('Could not get Rdap URL for %s', $this->getTarget()),
             );
         }
