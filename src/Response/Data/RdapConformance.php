@@ -52,6 +52,22 @@ class RdapConformance extends AbstractRdapResponseDataRecursiveNamed implements 
     }
 
     /**
+     * Check if a member of the response belongs to one of the extensions
+     *
+     * RFC 9083 names it after the identifier of its extension, alone or followed by an underscore.
+     *
+     * @param string $member The name of the member
+     * @return bool
+     */
+    public function announces(string $member): bool
+    {
+        return array_any(
+            $this->toArray(),
+            static fn(string $extension): bool => $member === $extension || str_starts_with($member, $extension . '_'),
+        );
+    }
+
+    /**
      * @return array<array-key, string>
      */
     public function toArray(): array

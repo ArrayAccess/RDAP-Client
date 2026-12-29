@@ -200,6 +200,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 'Response is not valid json content',
             );
         }
+        // the extensions must be known before the members they add, whatever the order of the response
+        if (isset($json['rdapConformance'])) {
+            $json = ['rdapConformance' => $json['rdapConformance'], ...$json];
+        }
+
         foreach ($json as $key => $item) {
             if (!is_string($key)) {
                 throw new InvalidDataTypeException(
@@ -740,7 +745,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 };
                 break;
             default:
-                if ($this->rdapConformance?->containPrefixHint($keyName) === true) {
+                if ($depth === 0 && $this->rdapConformance?->announces($keyName) === true) {
                     $this->rdapConformanceData ??= new RdapCustomConformanceDataCollection();
                     $data = $this->rdapConformanceData->addFromData(
                         $keyName,

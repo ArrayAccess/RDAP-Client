@@ -27,4 +27,15 @@ final class RdapConformanceTest extends TestCase
         self::assertTrue($conformance->containPrefixHint('icann_rdap'));
         self::assertFalse($conformance->containPrefixHint('redacted'));
     }
+
+    public function testMemberOfAnExtensionIsAnnounced(): void
+    {
+        $conformance = new RdapConformance('rdap_level_0', 'cidr0', 'redacted');
+
+        self::assertTrue($conformance->announces('cidr0_cidrs'));
+        self::assertTrue($conformance->announces('redacted'));
+        self::assertFalse($conformance->announces('cidr'));
+        self::assertFalse($conformance->announces('cidr0cidrs'));
+        self::assertFalse($conformance->announces('unknown'));
+    }
 }
