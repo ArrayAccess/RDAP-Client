@@ -12,8 +12,6 @@ use function is_numeric;
 use function preg_match;
 use function reset;
 use function str_contains;
-use function str_ends_with;
-use function str_starts_with;
 use function strlen;
 
 class Ipv4Service extends AbstractRdapService
@@ -89,6 +87,8 @@ class Ipv4Service extends AbstractRdapService
 
     /**
      * @inheritDoc
+     *
+     * The most specific entry holding the target is used, as RFC 9224 asks.
      */
     public function getRdapURL(string $target) : ?string
     {
@@ -96,9 +96,9 @@ class Ipv4Service extends AbstractRdapService
         if (!$target) {
             return null;
         }
-        [$start, $second] = explode('.', $target);
-        $start .= '.';
-        $second = "$start$second.";
+        [$address] = explode('/', $target);
+        $found = null;
+        $longest = -1;
         foreach ($this->services as $service) {
             $urls = $service[1]??[];
             $url = reset($urls);
@@ -106,27 +106,22 @@ class Ipv4Service extends AbstractRdapService
                 continue;
             }
             foreach ($service[0] as $cidr) {
-                if (!str_starts_with($cidr, $start)) {
+                $length = (int) (explode('/', $cidr)[1] ?? 0);
+                if ($length <= $longest) {
                     continue;
                 }
-                if (str_ends_with($cidr, '.0.0.0/8')) {
-                    return $url;
-                }
-                if (!str_starts_with($cidr, $second)) {
-                    continue;
-                }
-                if (!isset($this->cidrRanges[$cidr])) {
-                    $this->cidrRanges[$cidr] = CIDR::cidrToRange($cidr)?:false;
-                }
+                $this->cidrRanges[$cidr] ??= CIDR::ip4CidrToRange($cidr)?:false;
                 if (!is_array($this->cidrRanges[$cidr])) {
                     continue;
                 }
-                if (CIDR::inRange($target, $this->cidrRanges[$cidr][0], $this->cidrRanges[$cidr][1])) {
-                    return $url;
+                if (CIDR::inRange($address, $this->cidrRanges[$cidr][0], $this->cidrRanges[$cidr][1])) {
+                    $found = $url;
+                    $longest = $length;
                 }
             }
         }
-        return null;
+
+        return $found;
     }
 
     /**
