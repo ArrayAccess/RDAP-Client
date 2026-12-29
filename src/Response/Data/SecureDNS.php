@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data;
 
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Data\Abstracts\AbstractRdapResponseDataRecursiveArray;
 
 class SecureDNS extends AbstractRdapResponseDataRecursiveArray
@@ -17,20 +18,24 @@ class SecureDNS extends AbstractRdapResponseDataRecursiveArray
      * @var array<string>|null $allowedKeys
      */
     protected ?array $allowedKeys = [
+        'zoneSigned',
         'delegationSigned',
-        'ZoneSigned',
+        'maxSigLife',
+        'dsData',
+        'keyData',
     ];
 
     /**
      * Constructor
-     * @param ZoneSigned|DelegationSigned|DsData ...$signed
+     *
+     * @param RdapResponseDataNamedInterface ...$data
      */
     public function __construct(
-        ZoneSigned|DelegationSigned|DsData...$signed,
+        RdapResponseDataNamedInterface ...$data,
     ) {
         $this->values = [];
-        foreach ($signed as $sign) {
-            $this->values[$sign->getName()] = $sign;
+        foreach ($data as $item) {
+            $this->values[$item->getName()] = $item;
         }
     }
 }
