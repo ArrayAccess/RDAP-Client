@@ -8,7 +8,7 @@ use DateInterval;
 use Psr\SimpleCache\CacheInterface;
 
 /**
- * PSR-16 cache kept in memory, without expiry
+ * PSR-16 cache kept in memory, which records the times to live without applying them
  */
 final class ArrayCache implements CacheInterface
 {
@@ -16,6 +16,21 @@ final class ArrayCache implements CacheInterface
      * @var array<string, mixed>
      */
     private array $values = [];
+
+    /**
+     * @var array<string, int|DateInterval|null>
+     */
+    private array $ttls = [];
+
+    /**
+     * Returns the time to live each value was stored with
+     *
+     * @return array<string, int|DateInterval|null>
+     */
+    public function getTtls(): array
+    {
+        return $this->ttls;
+    }
 
     public function get(string $key, mixed $default = null): mixed
     {
@@ -25,6 +40,7 @@ final class ArrayCache implements CacheInterface
     public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
     {
         $this->values[$key] = $value;
+        $this->ttls[$key] = $ttl;
 
         return true;
     }
