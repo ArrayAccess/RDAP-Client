@@ -366,10 +366,9 @@ final class ClientTest extends TestCase
             'rdap/pir-domain-xn--mnchen-3ya.org.json',
         ];
 
-        // the IANA registry lists no server for the reverse zones, so any domain asks for this one
         yield 'reverse DNS domain' => [
-            'example.com',
-            'https://rdap.verisign.com/com/v1/domain/example.com',
+            '8.8.8.in-addr.arpa',
+            'https://rdap.arin.net/registry/domain/8.8.8.in-addr.arpa',
             'rdap/arin-domain-8.8.8.in-addr.arpa.json',
         ];
     }
