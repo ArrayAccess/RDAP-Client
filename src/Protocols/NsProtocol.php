@@ -15,6 +15,11 @@ use function sprintf;
 class NsProtocol extends AbstractRdapProtocol
 {
     /**
+     * @var string $name The name of the protocol
+     */
+    protected string $name = RdapClientInterface::NS;
+
+    /**
      * Constructor
      * @param RdapClientInterface $client
      * @param NsService|null $service

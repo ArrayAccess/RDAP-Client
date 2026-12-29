@@ -15,6 +15,11 @@ use function sprintf;
 class IPv4Protocol extends AbstractIPProtocol
 {
     /**
+     * @var string $name The name of the protocol
+     */
+    protected string $name = RdapClientInterface::IPV4;
+
+    /**
      * Constructor
      *
      * @param RdapClientInterface $client
