@@ -1,4 +1,4 @@
-# RDAP CLIENT
+# RDAP Client
 
 RDAP Client For PHP (Formerly Whois via http protocol)
 
@@ -9,37 +9,41 @@ RDAP Client For PHP (Formerly Whois via http protocol)
 - `ext-intl` is optional: without it, `symfony/polyfill-intl-idn` converts internationalized domain names
 - a [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client and a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, such as `symfony/http-client` or `guzzlehttp/guzzle` (see [HTTP client and cache](#http-client-and-cache))
 
-### IETF RDAP Reference
+## Installation
 
-- Registration Data Access Protocol (RDAP) Object Tagging **[#RFC8521](https://datatracker.ietf.org/doc/html/rfc8521)**
-- Security Services for the Registration Data Access Protocol (RDAP) **[#RFC7481](https://datatracker.ietf.org/doc/html/rfc7481)**
-- Registration Data Access Protocol (RDAP) Query Format **[#RFC9082](https://datatracker.ietf.org/doc/html/rfc9082)**
-- JSON Responses for the Registration Data Access Protocol (RDAP) **[#RFC9083](https://datatracker.ietf.org/doc/html/rfc9083)**
-- Finding the Authoritative Registration Data (RDAP) Service **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)**
+```shell
+composer require arrayaccess/rdap-client symfony/http-client nyholm/psr7
+```
 
-Schema Inventory & Analysis of WHOIS object
+The last two are the HTTP client and its request factory: replace them with those your application already has.
 
-- Inventory and Analysis of WHOIS Registration Objects **[#RFC7485](https://datatracker.ietf.org/doc/html/rfc7485)**
+Coming from 1.x? See the [upgrade guide](UPGRADE.md).
 
-### IANA RDAP Data
+## Usage
 
-Iana provide data about rdap
+### Looking up a target
 
-- HTTP : [https://data.iana.org/rdap/](https://data.iana.org/rdap/)
+```php
+use ArrayAccess\RdapClient\Client;
+use Symfony\Component\HttpClient\Psr18Client;
 
-- Bootstrap Service Registry for AS Number Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-asn/rdap-asn.xhtml](https://www.iana.org/assignments/rdap-asn/rdap-asn.xhtml)
-- Bootstrap Service Registry for Domain Name Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml](https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml)
-- Bootstrap Service Registry for IPv4 Address Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml)
-- Bootstrap Service Registry for IPv6 Address Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml](https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml)
-- Bootstrap Service Registry for Provider Object Tags **[#RFC8521](https://datatracker.ietf.org/doc/html/rfc8521)** [https://www.iana.org/assignments/rdap-object-tags/rdap-object-tags.xhtml](https://www.iana.org/assignments/rdap-object-tags/rdap-object-tags.xhtml)
-- Recovered IPv4 Pool **[#RFC8521](https://datatracker.ietf.org/doc/html/rfc8521)** [https://www.iana.org/assignments/ipv4-recovered-address-space/ipv4-recovered-address-space.xhtml](https://www.iana.org/assignments/ipv4-recovered-address-space/ipv4-recovered-address-space.xhtml)
+// any PSR-18 client, see "HTTP client and cache" below
+$client = new Client(new Psr18Client());
 
-For list of predefined recovered IPv4 addresses: **[recovered-ipv4.php](resources/recovered-ipv4.php)**, generated from the IANA registry by `composer update:recovered-ipv4`
+// the type of the target is guessed
+$request = $client->request('example.com');
 
-### Example Usage
+// or given by the method
+$request = $client->domain('example.com');
+$request = $client->ipv4('192.0.47.59');
+$request = $client->ipv6('2001:67c:2e8::/48');
+$request = $client->asn('AS15169'); // or 15169
+$request = $client->nameserver('ns1.google.com');
+```
 
+`request()` takes a name for a nameserver when its first or second label is `ns`, followed or not by digits, as in `ns1.google.com` or `a.ns.example.com`. Use `domain()` or `nameserver()` to decide yourself.
 
-See [Client.php](src/Client.php) for more methods
+A reverse DNS domain, such as `8.8.8.in-addr.arpa`, is looked up at the registry of its IP network.
 
 A target is a bare IP address, IP network, AS number or domain name. Input holding a port or a URL needs its host extracted first, for instance with `Wikimedia\IPUtils::splitHostAndPort()`, which also reads `[2001:db8::1]:443`, or with `parse_url()`:
 
@@ -48,79 +52,80 @@ A target is a bare IP address, IP network, AS number or domain name. Input holdi
 $request = $client->request($host); // example.com
 ```
 
-```php
-use ArrayAccess\RdapClient\Client;
-use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
-use ArrayAccess\RdapClient\Protocols\AsnProtocol;
-use ArrayAccess\RdapClient\Protocols\DomainProtocol;
-use ArrayAccess\RdapClient\Protocols\IPv4Protocol;
-use ArrayAccess\RdapClient\Protocols\IPv6Protocol;
-use ArrayAccess\RdapClient\Protocols\NsProtocol;
+### Reading a response
 
-$client = new Client($httpClient); // any PSR-18 client, see "HTTP client and cache" below
-/**
- * @var RdapRequestInterface<string, DomainProtocol> $request
- */
-$domainName = 'example.com';
-$request = $client->request($domainName);
-
-/**
- * @var RdapRequestInterface<string, IPv4Protocol> $request
- */
-$ipv4 = '192.0.47.59'; // iana.org ipv4
-$request = $client->request($ipv4);
-
-/**
- * @var RdapRequestInterface<string, IPv6Protocol> $request
- */
-$ipv6 = '2404:6800:4003:c01::66'; // google.com
-$request = $client->request($ipv6);
-
-/**
- * @var RdapRequestInterface<string, NsProtocol> $request
- * Name server guessing by prefix (ns[0-9]*).domain-name.ext or [^\.]+.(ns[0-9]*.[^\.]+\.)(?:.+).domain-name.ext
- */
-$nameserver = 'ns1.google.com'; // google name server
-$request = $client->request($nameserver);
-
-/**
- * @var RdapRequestInterface<string, AsnProtocol> $request
- * Autonomous System Number parsed by "^(?ASN?)?(?<as_number>[0-9]+)$"
- */
-$asNumber = 'AS15169'; // Google LLC ASN
-// or just put the numeric string / integer
-$request = $client->request($asNumber);
-
-```
+The request is sent by `getResponse()`, and `getDefinition()` gives the members of the response. Each getter returns `null` when the server did not send the member, and `getPlainData()` turns the data into plain PHP values: scalars and arrays, and a `stdClass` for the parameters of a vCard property. Each definition has its class, such as `DomainDefinition`:
 
 ```php
-// getting object response
-$response = $request->getResponse();
-// getting json data
-$jsonResponse = $response->getResponseJson();
-// getting definition object
+use ArrayAccess\RdapClient\Response\Definitions\DomainDefinition;
+
+$response = $client->domain('example.com')->getResponse();
 $definition = $response->getDefinition();
-// if domain > getting related / another whois server request if possible
-$alternateRequest = $definition->getRelatedRequest();
-// json serialize
-$fallbackToJson = json_encode($definition, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+
+$definition->getHandle()?->getPlainData(); // 2336799_DOMAIN_COM-VRSN
+$definition->getStatus()?->getPlainData(); // ['client delete prohibited', …]
+
+foreach ($definition->getEvents()?->getValues() ?? [] as $event) {
+    echo $event->getAction()?->getPlainData(), ': ', $event->getDate()?->getPlainData(), PHP_EOL;
+    // registration: 1995-08-14T04:00:00.000Z
+}
+
+foreach ($definition->getLinks()?->getLinks() ?? [] as $link) {
+    echo $link->getRel()?->getPlainData(), ': ', $link->getHref()?->getPlainData(), PHP_EOL;
+}
+
+// the registrar, the contacts…, with their roles and their vCard (RFC 7095)
+foreach ($definition->getEntities()?->getPlainData() ?? [] as $entity) {
+    echo implode(', ', $entity['roles'] ?? []), PHP_EOL; // registrar
+}
+
+// some members belong to one type of object
+if ($definition instanceof DomainDefinition) {
+    $definition->getNameservers()?->getPlainData();
+    $definition->getSecureDNS()?->getPlainData();
+}
 ```
+
+| Definition         | Getters of its own                                                                                                                    |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `DomainDefinition` | `getLdhName()`, `getUnicodeName()`, `getNameservers()`, `getSecureDNS()`, `getPublicIds()`, `getVariants()`, `getNetwork()`, `getPort43()` |
+| `IpDefinition`     | `getStartAddress()`, `getEndAddress()`, `getIpVersion()`, `getType()`, `getCountry()`, `getParentHandle()`, `getPort43()`             |
+| `AsnDefinition`    | `getStartAutnum()`, `getEndAutnum()`, `getType()`, `getCountry()`, `getPort43()`                                                      |
+| `NsDefinition`     | `getLdhName()`, `getUnicodeName()`, `getIpAddresses()`, `getPort43()`                                                                 |
+
+The members of an extension, such as `cidr0_cidrs`, are in `getRdapConformanceData()`:
 
 ```php
-// direct call with custom request target
-// makes sure the type of RDAP uri target is equal '/domain/GOOGLE.com' as domain-protocol
-$newRequest = $request->withRdapSearchURL('https://rdap.markmonitor.com/rdap/domain/GOOGLE.COM');
-$response = $newRequest->getResponse();
+$definition = $client->ipv4('193.0.6.139')->getResponse()->getDefinition();
+$definition->getRdapConformanceData()?->getPlainData()['cidr0_cidrs'] ?? null;
+// [['v4prefix' => '193.0.0.0', 'length' => 21]]
 ```
 
+A definition can be encoded to JSON, with its dates in UTC. `$response->getResponseJson()` gives the response as the server sent it, members the library does not know included.
 
-See [Response/Definitions](src/Response/Definitions) for more details about code
+### Asking another server
+
+The registry of a domain often links to the server of the registrar, which holds more data:
+
+```php
+$definition = $client->domain('google.com')->getResponse()->getDefinition();
+$related = $definition->getRelatedRequest();
+$response = $related?->getResponse();
+```
+
+`withRdapSearchURL()` sends the request to a URL of your choice, whose path must match the type of the target, here `/domain/`:
+
+```php
+$response = $client->domain('google.com')
+    ->withRdapSearchURL('https://rdap.markmonitor.com/rdap/domain/GOOGLE.COM')
+    ->getResponse();
+```
 
 ### HTTP client and cache
 
 The client sends every request, for the IANA bootstrap files and for the RDAP queries, through the [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client it is given, so timeouts, proxies, retries, redirects and logging follow your application's configuration. It also needs a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, unless the HTTP client is one.
 
-An optional [PSR-16](https://www.php-fig.org/psr/psr-16/) cache stores the bootstrap files for `AbstractRdapService::cacheExpirations()` seconds. Without it, each client fetches each bootstrap file it needs once.
+An optional [PSR-16](https://www.php-fig.org/psr/psr-16/) cache stores the bootstrap files for `AbstractRdapService::cacheExpirations()` seconds. Without it, each protocol of a client fetches its bootstrap file once.
 
 ```php
 use ArrayAccess\RdapClient\Client;
@@ -162,6 +167,15 @@ try {
 }
 ```
 
+The other exceptions tell what is wrong before or after the request:
+
+| Exception                     | Thrown by                               | When                                                          |
+|-------------------------------|-----------------------------------------|---------------------------------------------------------------|
+| `EmptyArgumentException`      | any method that takes a target          | the target is empty                                           |
+| `InvalidTargetException`      | `request()`, `getResponse()`            | the type of the target can not be guessed, or it is not valid |
+| `RdapServerNotFoundException` | `getResponse()`                         | the IANA lists no RDAP server for the target                  |
+| `InvalidDataTypeException`    | `getResponse()`, then `getDefinition()` | the answer is not RDAP JSON, or a member is not of its type   |
+
 ### Logging
 
 The client accepts a [PSR-3](https://www.php-fig.org/psr/psr-3/) logger, in its constructor or through `setLogger()`. The logger gets a warning when a network is off its prefix boundary, such as `194.167.137.5/16`: registries reject it, so it is looked up from its boundary, `194.167.0.0/16`, which the request's `getTarget()` also returns. Writing the messages to a file is the logger's job, for instance with Monolog:
@@ -170,26 +184,50 @@ The client accepts a [PSR-3](https://www.php-fig.org/psr/psr-3/) logger, in its 
 use ArrayAccess\RdapClient\Client;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
+use Monolog\Processor\PsrLogMessageProcessor;
 
-$client = new Client(logger: new Logger('rdap', [new StreamHandler('/path/to/rdap.log')]));
+// the processor puts the values in the messages
+$logger = new Logger('rdap', [new StreamHandler('/path/to/rdap.log')], [new PsrLogMessageProcessor()]);
+$client = new Client($httpClient, logger: $logger);
 // or, on a client created elsewhere: $client->setLogger($logger);
 
 $request = $client->request('194.167.137.5/16');
 $request->getTarget(); // 194.167.0.0/16, and the log holds a warning
 ```
 
+## References
 
-## Note
+### IETF RDAP Reference
 
-The code of data definition contains strict types.
-Some of the invalid data will throw an error.
+- Registration Data Access Protocol (RDAP) Object Tagging **[#RFC8521](https://datatracker.ietf.org/doc/html/rfc8521)**
+- Security Services for the Registration Data Access Protocol (RDAP) **[#RFC7481](https://datatracker.ietf.org/doc/html/rfc7481)**
+- Registration Data Access Protocol (RDAP) Query Format **[#RFC9082](https://datatracker.ietf.org/doc/html/rfc9082)**
+- JSON Responses for the Registration Data Access Protocol (RDAP) **[#RFC9083](https://datatracker.ietf.org/doc/html/rfc9083)**
+- Finding the Authoritative Registration Data (RDAP) Service **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)**
 
-## WHOIS Data Collection
+Schema Inventory & Analysis of WHOIS object
+
+- Inventory and Analysis of WHOIS Registration Objects **[#RFC7485](https://datatracker.ietf.org/doc/html/rfc7485)**
+
+### IANA RDAP Data
+
+The IANA publishes the bootstrap files at <https://data.iana.org/rdap/>:
+
+- Bootstrap Service Registry for AS Number Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-asn/rdap-asn.xhtml](https://www.iana.org/assignments/rdap-asn/rdap-asn.xhtml)
+- Bootstrap Service Registry for Domain Name Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml](https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml)
+- Bootstrap Service Registry for IPv4 Address Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml)
+- Bootstrap Service Registry for IPv6 Address Space **[#RFC9224](https://datatracker.ietf.org/doc/html/rfc9224)** [https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml](https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml)
+- Bootstrap Service Registry for Provider Object Tags **[#RFC8521](https://datatracker.ietf.org/doc/html/rfc8521)** [https://www.iana.org/assignments/rdap-object-tags/rdap-object-tags.xhtml](https://www.iana.org/assignments/rdap-object-tags/rdap-object-tags.xhtml)
+- Recovered IPv4 Pool [https://www.iana.org/assignments/ipv4-recovered-address-space/ipv4-recovered-address-space.xhtml](https://www.iana.org/assignments/ipv4-recovered-address-space/ipv4-recovered-address-space.xhtml)
+
+For list of predefined recovered IPv4 addresses: **[recovered-ipv4.php](resources/recovered-ipv4.php)**, generated from the IANA registry by `composer update:recovered-ipv4`
+
+## WHOIS data collection
 
 Refer to: _(gist)_ [WHOIS List](https://gist.github.com/ArrayIterator/1a8df2b5c59f50990661f11c050c7c2a) to get the list of whois servers / ip range / sTLD etc.
 
 **Caution!** the gist contains huge data.
 
-## LICENSE
+## License
 
 [GPL-3.0-or-later](LICENSE)
