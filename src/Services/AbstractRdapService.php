@@ -10,7 +10,9 @@ use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Exception;
 use function array_keys;
+use function array_map;
 use function array_merge;
 use function array_search;
 use function array_unique;
@@ -25,6 +27,7 @@ use function filemtime;
 use function is_array;
 use function is_dir;
 use function is_file;
+use function is_int;
 use function is_readable;
 use function is_string;
 use function is_writable;
@@ -87,8 +90,7 @@ abstract class AbstractRdapService implements RdapServiceInterface
      * @param string $description
      * @param string|DateTimeInterface $publication
      * @param array<array-key, string[][]> $services
-     * @throws \Exception
-     * @noinspection PhpFullyQualifiedNameUsageInspection
+     * @throws InvalidServiceDefinitionException if the publication date or a service is not valid
      */
     public function __construct(
         string $version,
@@ -98,11 +100,18 @@ abstract class AbstractRdapService implements RdapServiceInterface
     ) {
         $this->setVersion($version);
         $this->setDescription($description);
-        $this->setPublication(
-            is_string($publication)
-                ? new DateTimeImmutable($publication)
-                : DateTimeImmutable::createFromInterface($publication)
-        );
+        if (is_string($publication)) {
+            try {
+                $publication = new DateTimeImmutable($publication);
+            } catch (Exception $e) {
+                throw new InvalidServiceDefinitionException(
+                    sprintf('Publication date "%s" is not valid', $publication),
+                    0,
+                    $e
+                );
+            }
+        }
+        $this->setPublication(DateTimeImmutable::createFromInterface($publication));
         $this->setServices($services);
     }
 
@@ -135,7 +144,8 @@ abstract class AbstractRdapService implements RdapServiceInterface
     {
         $serviceArray = [];
         foreach ($services as $key => $service) {
-            if (count($service) !== 2
+            if (!is_array($service)
+                || count($service) !== 2
                 || !is_array($service[0]??null)
                 || !is_array($service[1]??null)
             ) {
@@ -147,9 +157,22 @@ abstract class AbstractRdapService implements RdapServiceInterface
                 );
             }
 
+            foreach ($service[0] as $offset => $item) {
+                if (!is_string($item) && !is_int($item)) {
+                    throw new InvalidServiceDefinitionException(
+                        sprintf(
+                            'Service definition is invalid in offset %s',
+                            $key
+                        )
+                    );
+                }
+                $service[0][$offset] = (string) $item;
+            }
+
             foreach ($service[1] as $item) {
-                if (!str_starts_with($item, 'http://')
-                    && !str_starts_with($item, 'https://')
+                if (!is_string($item)
+                    || (!str_starts_with($item, 'http://')
+                    && !str_starts_with($item, 'https://'))
                 ) {
                     throw new InvalidServiceDefinitionException(
                         sprintf(
@@ -188,7 +211,8 @@ abstract class AbstractRdapService implements RdapServiceInterface
             $item = $this->normalizeSource($item);
             $targets[$item] = true;
         }
-        return array_keys($targets);
+        // a target made of digits, such as an AS number, became an integer key
+        return array_map('strval', array_keys($targets));
     }
 
 
