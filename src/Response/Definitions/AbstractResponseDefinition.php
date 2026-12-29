@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Definitions;
 
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
-use ArrayAccess\RdapClient\Exceptions\MismatchProtocolBehaviorException;
 use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseDefinitionInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
@@ -87,6 +86,7 @@ use ArrayAccess\RdapClient\Response\Data\Value;
 use ArrayAccess\RdapClient\Response\Data\VcardArray;
 use ArrayAccess\RdapClient\Response\Data\ZoneSigned;
 use ArrayAccess\RdapClient\Response\Traits\AssertionTrait;
+use RuntimeException;
 use Throwable;
 use function array_filter;
 use function array_shift;
@@ -318,36 +318,32 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     'algorithm' => new Algorithm($valueData),
                 };
                 break;
-            case 'link':
-                $this->assertArray($valueData, $keyName);
-                $this->assertArrayStringKey($valueData, $keyName);
-                $hrefLang = $valueData['hreflang']??null;
-                if ($hrefLang !== null) {
-                    $this->assertArrayStringValue($hrefLang);
+            case Link::class:
+                if (!is_array($valueData)) {
+                    $data = new EmptyObject();
+                    break;
                 }
-                unset($valueData['hreflang']);
-                $this->assertArrayStringValue($valueData, $keyName);
+                // a malformed member of a link must not reject the whole response
                 $values = [];
-                foreach ($valueData as $keyName => $item) {
-                    $values[] = $this->createObject(
-                        $keyName,
-                        $item,
-                        $depth
-                    );
+                foreach ($valueData as $key => $item) {
+                    if ($key === 'hreflang' && (is_string($item) || is_array($item))) {
+                        $values[] = new HrefLang(...array_values(array_filter((array) $item, 'is_string')));
+                        continue;
+                    }
+                    if (!is_string($item)) {
+                        continue;
+                    }
+                    $values[] = match ($key) {
+                        'value' => new Value($item),
+                        'rel' => new Rel($item),
+                        'href' => new Href($item),
+                        'title' => new Title($item),
+                        'media' => new Media($item),
+                        'type' => new Type($item),
+                        default => null,
+                    };
                 }
-                if ($hrefLang !== null) {
-                    $values[] = new HrefLang(...$hrefLang);
-                }
-                $values = array_filter($values, static function ($item) {
-                    return $item instanceof HrefLang || $item instanceof Value
-                        || $item instanceof Rel
-                        || $item instanceof Href
-                        || $item instanceof Title
-                        || $item instanceof Media
-                        || $item instanceof Type;
-                });
-                $values = array_values($values);
-                $data = new Link(...$values);
+                $data = new Link(...array_values(array_filter($values)));
                 break;
             case 'type':
             case 'value':
@@ -893,7 +889,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     ->getRdapResponseObject()
                     ->getRequest()
                     ->withRdapSearchURL($url);
-            } catch (MismatchProtocolBehaviorException) {
+            } catch (RuntimeException) {
+                // the URL is of another type of object, or has no path
             }
         }
 
