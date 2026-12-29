@@ -330,6 +330,23 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testEveryMemberOfSecureDnsIsRead(): void
+    {
+        $secureDns = [
+            'zoneSigned' => true,
+            'delegationSigned' => true,
+            'maxSigLife' => 604800,
+            'dsData' => [['keyTag' => 2371, 'algorithm' => 13, 'digestType' => 2, 'digest' => 'C988EC42']],
+            'keyData' => [['flags' => 257, 'protocol' => 3, 'algorithm' => 13, 'publicKey' => 'mdsswUyr']],
+        ];
+        $this->withDomain(['secureDNS' => $secureDns]);
+
+        self::assertSame(
+            ['objectClassName' => 'domain', 'secureDNS' => $secureDns],
+            json_decode((string) $this->lookup('example.com')->getDefinition(), true),
+        );
+    }
+
     /**
      * @param array<string, mixed> $response
      */

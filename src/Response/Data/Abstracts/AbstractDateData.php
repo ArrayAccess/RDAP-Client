@@ -6,6 +6,7 @@ namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use DateMalformedStringException;
@@ -14,7 +15,9 @@ use DateTimeInterface;
 use DateTimeZone;
 use Stringable;
 
-abstract class AbstractDateData implements RdapResponseDataStringableInterface
+abstract class AbstractDateData implements
+    RdapResponseDataStringableInterface,
+    RdapResponseDataNamedInterface
 {
     use AllowedKeyDataTraits;
 
