@@ -65,6 +65,50 @@ final class ClientTest extends TestCase
         ];
     }
 
+    public function testLinksAreRead(): void
+    {
+        $links = $this->lookupFile(
+            'example.com',
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/verisign-domain-example.com.json'
+        )->getLinks()?->getLinks() ?? [];
+
+        self::assertCount(1, $links);
+        self::assertSame('self', $links[0]->getRel()?->getPlainData());
+        self::assertSame('https://rdap.verisign.com/com/v1/domain/example.com', $links[0]->getHref()?->getPlainData());
+    }
+
+    public function testRelatedRequestIsFound(): void
+    {
+        $request = $this->lookupFile(
+            'xn--mnchen-3ya.org',
+            'https://rdap.publicinterestregistry.org/rdap/domain/xn--mnchen-3ya.org',
+            'rdap/pir-domain-xn--mnchen-3ya.org.json'
+        )->getRelatedRequest();
+
+        self::assertSame('https://rdap.cronon.net/domain/xn--mnchen-3ya.org', $request?->getRdapSearchURL());
+    }
+
+    public function testRelatedLinkWithoutPathIsSkipped(): void
+    {
+        $link = ['rel' => 'related', 'href' => 'https://rdap.example', 'type' => 'application/rdap+json'];
+
+        self::assertNull($this->lookupDomain(['links' => [$link]])->getRelatedRequest());
+    }
+
+    public function testMalformedLinkDoesNotRejectTheResponse(): void
+    {
+        $definition = $this->lookupDomain(['links' => [
+            'not a link',
+            ['href' => 'https://example.com/', 'hreflang' => 'en', 'title' => null, 'media' => 1, 'extension' => [1]],
+        ]]);
+
+        self::assertSame(
+            '{"objectClassName":"domain","links":[{"href":"https://example.com/","hreflang":["en"]}]}',
+            (string) $definition
+        );
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
