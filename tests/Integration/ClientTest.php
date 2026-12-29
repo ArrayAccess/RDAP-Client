@@ -46,6 +46,10 @@ final class ClientTest extends TestCase
         self::assertSame('RIPE-NCC', $definition->getName()?->getPlainData());
         self::assertSame('193.0.0.0', $definition->getStartAddress()?->getPlainData());
         self::assertSame('193.0.7.255', $definition->getEndAddress()?->getPlainData());
+        self::assertSame('ASSIGNED PA', $definition->getType()?->getPlainData());
+        self::assertSame('NL', $definition->getCountry()?->getPlainData());
+        self::assertSame('193.0.0.0 - 193.0.23.255', $definition->getParentHandle()?->getPlainData());
+        self::assertCount(1, $definition->getRemarks()?->getValues() ?? []);
         self::assertFalse($definition->isError());
         self::assertSame(
             ['https://data.iana.org/rdap/ipv4.json', 'https://rdap.db.ripe.net/ip/193.0.6.139'],
@@ -327,6 +331,21 @@ final class ClientTest extends TestCase
         self::assertSame(
             '{"objectClassName":"domain","links":[{"href":"https://example.com/","hreflang":["en"]}]}',
             (string) $this->lookup('example.com')->getDefinition(),
+        );
+    }
+
+    public function testPublicIdentifiersAndWhoisServerOfDomainAreRead(): void
+    {
+        $response = [
+            'objectClassName' => 'domain',
+            'port43' => 'whois.example.com',
+            'publicIds' => [['type' => 'ENS_Auth ID', 'identifier' => '1234567890']],
+        ];
+        $this->withDomain($response);
+
+        self::assertEquals(
+            $response,
+            json_decode((string) $this->lookup('example.com')->getDefinition(), true),
         );
     }
 
