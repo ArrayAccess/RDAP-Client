@@ -22,7 +22,7 @@ abstract class AbstractRdapResponseDataRecursiveArrayEmptyName implements
     /**
      * @var array<array-key, mixed|RdapResponseDataInterface>
      */
-    protected array $values;
+    protected array $values = [];
 
     /**
      * @inheritDoc
