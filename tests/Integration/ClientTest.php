@@ -360,6 +360,35 @@ final class ClientTest extends TestCase
         ];
     }
 
+    public function testRootMembersRepeatedInNestedObjectAreAccepted(): void
+    {
+        $network = [
+            'objectClassName' => 'ip network',
+            'rdapConformance' => ['rdap_level_0'],
+            'notices' => [['title' => 'Terms and Conditions']],
+        ];
+        $response = [
+            'objectClassName' => 'domain',
+            'entities' => [['objectClassName' => 'entity', 'networks' => [$network]]],
+        ];
+        $this->withDomain($response);
+
+        self::assertEquals($response, json_decode((string) $this->lookup('example.com')->getDefinition(), true));
+    }
+
+    public function testNullMemberIsTakenAsMissing(): void
+    {
+        $this->withDomain([
+            'port43' => null,
+            'secureDNS' => ['delegationSigned' => true, 'dsData' => [['keyTag' => 2371, 'events' => null]]],
+        ]);
+
+        self::assertEquals(
+            ['objectClassName' => 'domain', 'secureDNS' => ['delegationSigned' => true, 'dsData' => [['keyTag' => 2371]]]],
+            json_decode((string) $this->lookup('example.com')->getDefinition(), true),
+        );
+    }
+
     public function testExtensionOfNestedObjectStaysInIt(): void
     {
         $response = [
