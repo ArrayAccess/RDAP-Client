@@ -236,11 +236,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     }
 
     /**
-     * Get Protocol
-     *
-     * @param string $protocolType
-     * @return RdapProtocolInterface
-     * @throws UnsupportedProtocolException if protocol is not supported
+     * @inheritDoc
      */
     public function getProtocol(string $protocolType): RdapProtocolInterface
     {
