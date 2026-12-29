@@ -27,7 +27,8 @@ URLs in the tests along with the files.
 
 ## RDAP responses
 
-Recorded on 2026-12-23 with `Accept: application/rdap+json`:
+Recorded on 2026-12-23, and on 2026-12-29 for the PIR and ARIN ones, with
+`Accept: application/rdap+json`:
 
 | File | Source | Status |
 |---|---|---|
@@ -36,6 +37,8 @@ Recorded on 2026-12-23 with `Accept: application/rdap+json`:
 | `rdap/ripe-autnum-3333.json` | <https://rdap.db.ripe.net/autnum/3333> | 200 |
 | `rdap/ripe-autnum-2136-not-found.json` | <https://rdap.db.ripe.net/autnum/2136> | 404 |
 | `rdap/verisign-domain-example.com.json` | <https://rdap.verisign.com/com/v1/domain/example.com> | 200 |
+| `rdap/pir-domain-xn--mnchen-3ya.org.json` | <https://rdap.publicinterestregistry.org/rdap/domain/xn--mnchen-3ya.org> | 200 |
+| `rdap/arin-domain-8.8.8.in-addr.arpa.json` | <https://rdap.arin.net/registry/domain/8.8.8.in-addr.arpa> | 200 |
 | `rdap/too-many-requests.json` | error body quoted in issue #2 | 429 |
 
 The RIPE NCC objects list RIPE NCC staff as technical contacts. Their
