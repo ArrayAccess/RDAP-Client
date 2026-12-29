@@ -12,6 +12,7 @@ use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\AsnResponse;
 use ArrayAccess\RdapClient\Response\Data\Definitions\PublicIdsDefinitions;
+use ArrayAccess\RdapClient\Response\Data\EventDate;
 use ArrayAccess\RdapClient\Response\Definitions\AsnDefinition;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
@@ -308,6 +309,67 @@ final class ClientTest extends TestCase
             ['https://data.iana.org/rdap/ipv4.json', 'https://rdap.db.ripe.net/ip/193.0.6.139'],
             $this->http->getRequestedUrls(),
         );
+    }
+
+    #[DataProvider('provideRecordedResponses')]
+    public function testEveryMemberOfTheResponseIsRestored(string $target, string $url, string $fixture): void
+    {
+        $this->http->withFile($url, $fixture);
+        $body = file_get_contents(__DIR__ . '/../Fixtures/' . $fixture);
+        self::assertIsString($body);
+        $expected = json_decode($body, true);
+        self::assertIsArray($expected);
+        array_walk_recursive($expected, static function (mixed &$value, int|string $key): void {
+            if ($key === 'eventDate' && is_string($value)) {
+                $value = new EventDate($value)->getPlainData();
+            }
+        });
+
+        $definition = $this->lookup($target)->getDefinition();
+
+        self::assertEquals($expected, json_decode((string) $definition, true));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function provideRecordedResponses(): iterable
+    {
+        yield 'IPv4 address' => [
+            '193.0.6.139',
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            'rdap/ripe-ip-193.0.6.139.json',
+        ];
+
+        yield 'IPv6 network' => [
+            '2001:67c:2e8::/48',
+            'https://rdap.db.ripe.net/ip/2001:67c:2e8::/48',
+            'rdap/ripe-ip-2001-67c-2e8--48.json',
+        ];
+
+        yield 'AS number' => [
+            'AS3333',
+            'https://rdap.db.ripe.net/autnum/3333',
+            'rdap/ripe-autnum-3333.json',
+        ];
+
+        yield 'domain' => [
+            'example.com',
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/verisign-domain-example.com.json',
+        ];
+    }
+
+    public function testExtensionOfNestedObjectStaysInIt(): void
+    {
+        $response = [
+            'objectClassName' => 'domain',
+            'entities' => [['objectClassName' => 'entity', 'cidr0_cidrs' => [['v4prefix' => '192.0.2.0', 'length' => 24]]]],
+            'rdapConformance' => ['rdap_level_0', 'cidr0'],
+        ];
+        $this->withDomain($response);
+
+        self::assertEquals($response, json_decode((string) $this->lookup('example.com')->getDefinition(), true));
     }
 
     public function testLinksAreRead(): void
