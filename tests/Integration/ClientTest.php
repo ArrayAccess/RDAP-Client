@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ArrayAccess\RdapClient\Tests\Integration;
+
+use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Interfaces\RdapResponseDefinitionInterface;
+use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[CoversNothing]
+final class ClientTest extends TestCase
+{
+    #[DataProvider('provideRecordedResponses')]
+    public function testRecordedResponseIsRead(string $target, string $url, string $file, ?string $handle): void
+    {
+        $definition = $this->lookupFile($target, $url, $file);
+
+        self::assertSame($handle, $definition->getHandle()?->getPlainData());
+        self::assertFalse($definition->isError());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, string|null}>
+     */
+    public static function provideRecordedResponses(): iterable
+    {
+        yield 'IPv4 address' => [
+            '193.0.6.139',
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            'rdap/ripe-ip-193.0.6.139.json',
+            '193.0.0.0 - 193.0.7.255',
+        ];
+
+        yield 'IPv6 network' => [
+            '2001:67c:2e8::/48',
+            'https://rdap.db.ripe.net/ip/2001:67c:2e8::/48',
+            'rdap/ripe-ip-2001-67c-2e8--48.json',
+            '2001:67c:2e8::/48',
+        ];
+
+        yield 'AS number' => [
+            'AS3333',
+            'https://rdap.db.ripe.net/autnum/3333',
+            'rdap/ripe-autnum-3333.json',
+            'AS3333',
+        ];
+
+        yield 'domain' => [
+            'example.com',
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            'rdap/verisign-domain-example.com.json',
+            '2336799_DOMAIN_COM-VRSN',
+        ];
+
+        yield 'internationalized domain' => [
+            'xn--mnchen-3ya.org',
+            'https://rdap.publicinterestregistry.org/rdap/domain/xn--mnchen-3ya.org',
+            'rdap/pir-domain-xn--mnchen-3ya.org.json',
+            null,
+        ];
+    }
+
+    private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
+    {
+        return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    private function lookupDomain(array $response): RdapResponseDefinitionInterface
+    {
+        return $this->lookup('example.com', (new FixtureHttpClient())->withBootstrapFiles()->withBody(
+            'https://rdap.verisign.com/com/v1/domain/example.com',
+            json_encode(['objectClassName' => 'domain', ...$response], JSON_THROW_ON_ERROR),
+        ));
+    }
+
+    private function lookup(string $target, FixtureHttpClient $http): RdapResponseDefinitionInterface
+    {
+        $request = (new Client($http, new Psr17Factory()))->request($target);
+        self::assertNotNull($request);
+
+        return $request->getResponse()->getDefinition();
+    }
+}

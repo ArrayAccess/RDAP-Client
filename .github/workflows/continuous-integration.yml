@@ -53,6 +53,10 @@ jobs:
       - name: Run PHPStan
         run: vendor/bin/phpstan --configuration=phpstan.neon
 
+      # Run the tests
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
+
   runs-php82:
     strategy:
       matrix:
@@ -95,6 +99,10 @@ jobs:
       # Run PHPStan
       - name: Run PHPStan
         run: vendor/bin/phpstan --configuration=phpstan.neon
+
+      # Run the tests
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
 
   runs-php83:
     strategy:
@@ -139,6 +147,10 @@ jobs:
       - name: Run PHPStan
         run: vendor/bin/phpstan --configuration=phpstan.neon
 
+      # Run the tests
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
+
   runs-php84:
     strategy:
       matrix:
@@ -181,3 +193,7 @@ jobs:
       # Run PHPStan
       - name: Run PHPStan
         run: vendor/bin/phpstan --configuration=phpstan.neon
+
+      # Run the tests
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
