@@ -378,27 +378,20 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'secureDNS':
                 $this->assertArray($valueData, $keyName);
                 $data = [];
-                if (($valueData['delegationSigned']??null) !== null) {
-                    $this->assertBoolean($valueData['delegationSigned'], $keyName);
-                    $data[] = new DelegationSigned($valueData['delegationSigned']);
-                } elseif (($valueData['zoneSigned']??null) !== null) {
-                    $this->assertBoolean($valueData['zoneSigned'], $keyName);
-                    $data[] = new ZoneSigned($valueData['zoneSigned']);
-                } elseif (($valueData['dsData']??null) !== null) {
-                    $this->assertArray($valueData['dsData'], $keyName);
-                    $values = [];
-                    foreach ($valueData['dsData'] as $item) {
-                        $values[] = $this->createObject(
-                            DsDataDefinition::class,
-                            $item,
-                            $depth + 1
-                        );
+                foreach ($valueData as $key => $item) {
+                    if ($item === null) {
+                        continue;
                     }
-                    $values = array_filter($values, static function ($item) {
-                        return $item instanceof DsDataDefinition;
-                    });
-                    $values = array_values($values);
-                    $data[] = new DsData(...$values);
+                    if ($key === 'delegationSigned' || $key === 'zoneSigned') {
+                        $this->assertBoolean($item, $keyName);
+                        $data[] = $key === 'zoneSigned' ? new ZoneSigned($item) : new DelegationSigned($item);
+                        continue;
+                    }
+                    if ($key === 'dsData') {
+                        $data[] = $this->createDsData($item, $depth + 1);
+                        continue;
+                    }
+                    $data[] = $this->createCustomData((string) $key, $item);
                 }
                 $data = new SecureDNS(...$data);
                 break;
@@ -710,24 +703,59 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                         $valueData
                     );
                 } else {
-                    $values = [];
-                    if (is_array($valueData)) {
-                        foreach ($valueData as $key => $item) {
-                            if (is_string($key)) {
-                                $values[] = new CustomNamedData($key, $item);
-                                continue;
-                            }
-                            $values[] = new CustomUnNamedData($item);
-                        }
-                        $data = new CustomArrayData($keyName, ...$values);
-                    } else {
-                        $data = new CustomNamedData($keyName, $valueData);
-                    }
+                    $data = $this->createCustomData($keyName, $valueData);
                 }
                 break;
         }
 
         return $data;
+    }
+
+    /**
+     * Create the DS records of a domain
+     *
+     * A malformed record is left out, as it was never read before and must not reject the response.
+     *
+     * @param mixed $records
+     * @param int $depth
+     * @return DsData
+     */
+    private function createDsData(mixed $records, int $depth): DsData
+    {
+        $values = [];
+        foreach (is_array($records) ? $records : [] as $record) {
+            try {
+                $value = $this->createObject(DsDataDefinition::class, $record, $depth);
+            } catch (Throwable) {
+                continue;
+            }
+            if ($value instanceof DsDataDefinition) {
+                $values[] = $value;
+            }
+        }
+
+        return new DsData(...$values);
+    }
+
+    /**
+     * Create the data of a member that has no class of its own
+     *
+     * @param string $name
+     * @param mixed $value
+     * @return CustomArrayData|CustomNamedData
+     */
+    private function createCustomData(string $name, mixed $value): CustomArrayData|CustomNamedData
+    {
+        if (!is_array($value)) {
+            return new CustomNamedData($name, $value);
+        }
+
+        $values = [];
+        foreach ($value as $key => $item) {
+            $values[] = is_string($key) ? new CustomNamedData($key, $item) : new CustomUnNamedData($item);
+        }
+
+        return new CustomArrayData($name, ...$values);
     }
 
     /**

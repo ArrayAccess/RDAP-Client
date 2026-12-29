@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use DateTimeImmutable;
@@ -11,7 +12,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Stringable;
 
-abstract class AbstractDateData implements RdapResponseDataStringableInterface
+abstract class AbstractDateData implements RdapResponseDataStringableInterface, RdapResponseDataNamedInterface
 {
     use AllowedKeyDataTraits;
 

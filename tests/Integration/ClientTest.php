@@ -199,6 +199,33 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testEveryMemberOfSecureDnsIsRead(): void
+    {
+        $record = ['keyTag' => 1, 'algorithm' => 13, 'digestType' => 2, 'digest' => 'AB'];
+        $secureDNS = [
+            'zoneSigned' => true,
+            'delegationSigned' => true,
+            'maxSigLife' => 604800,
+            'dsData' => [$record],
+            'keyData' => [['flags' => 257]],
+        ];
+
+        self::assertSame(
+            json_encode(['objectClassName' => 'domain', 'secureDNS' => $secureDNS]),
+            (string) $this->lookupDomain(['secureDNS' => $secureDNS])
+        );
+    }
+
+    public function testMalformedDsRecordDoesNotRejectTheResponse(): void
+    {
+        $records = [['keyTag' => '1'], 'record', ['keyTag' => 1, 'events' => null]];
+
+        self::assertSame(
+            '{"objectClassName":"domain","secureDNS":{"delegationSigned":true,"dsData":[{"keyTag":1}]}}',
+            (string) $this->lookupDomain(['secureDNS' => ['delegationSigned' => true, 'dsData' => $records]])
+        );
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
