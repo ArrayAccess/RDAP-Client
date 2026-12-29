@@ -21,7 +21,6 @@ use ArrayAccess\RdapClient\Response\Data\Definitions\DomainDefinitionObjectClass
 use ArrayAccess\RdapClient\Response\Data\Definitions\DsDataDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\EntityDefinitionObjectClassName;
 use ArrayAccess\RdapClient\Response\Data\Definitions\EventsCollection;
-use ArrayAccess\RdapClient\Response\Data\Definitions\VCardParameters;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NameserverDefinitionObjectClassName;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NameServersDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\NetworksDefinition;
@@ -29,7 +28,9 @@ use ArrayAccess\RdapClient\Response\Data\Definitions\NoticesDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\PublicIdsDefinitions;
 use ArrayAccess\RdapClient\Response\Data\Definitions\RdapCustomConformanceDataCollection;
 use ArrayAccess\RdapClient\Response\Data\Definitions\RemarksDefinition;
+use ArrayAccess\RdapClient\Response\Data\Definitions\VariantsDefinition;
 use ArrayAccess\RdapClient\Response\Data\Definitions\VCardDefinition;
+use ArrayAccess\RdapClient\Response\Data\Definitions\VCardParameters;
 use ArrayAccess\RdapClient\Response\Data\Definitions\VCardsDefinitions;
 use ArrayAccess\RdapClient\Response\Data\DelegationSigned;
 use ArrayAccess\RdapClient\Response\Data\Description;
@@ -64,6 +65,7 @@ use ArrayAccess\RdapClient\Response\Data\Media;
 use ArrayAccess\RdapClient\Response\Data\Name;
 use ArrayAccess\RdapClient\Response\Data\NameServers;
 use ArrayAccess\RdapClient\Response\Data\NameserverSearchResults;
+use ArrayAccess\RdapClient\Response\Data\Network;
 use ArrayAccess\RdapClient\Response\Data\Networks;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomArrayData;
 use ArrayAccess\RdapClient\Response\Data\NonStandards\CustomNamedData;
@@ -84,7 +86,9 @@ use ArrayAccess\RdapClient\Response\Data\StartAutNum;
 use ArrayAccess\RdapClient\Response\Data\Status;
 use ArrayAccess\RdapClient\Response\Data\Title;
 use ArrayAccess\RdapClient\Response\Data\Type;
+use ArrayAccess\RdapClient\Response\Data\UnicodeName;
 use ArrayAccess\RdapClient\Response\Data\Value;
+use ArrayAccess\RdapClient\Response\Data\Variants;
 use ArrayAccess\RdapClient\Response\Data\VcardArray;
 use ArrayAccess\RdapClient\Response\Data\ZoneSigned;
 use ArrayAccess\RdapClient\Response\Traits\AssertionTrait;
@@ -324,6 +328,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'eventActor':
             case 'eventDate':
             case 'ldhName':
+            case 'unicodeName':
             case 'media':
             case 'startAddress':
             case 'endAddress':
@@ -348,6 +353,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     'eventActor' => new EventActor($valueData),
                     'eventDate' => new EventDate($valueData),
                     'ldhName' => new LdhName($valueData),
+                    'unicodeName' => new UnicodeName($valueData),
                     'media' => new Media($valueData),
                     'startAddress' => new StartAddress($valueData),
                     'endAddress' => new EndAddress($valueData),
@@ -469,6 +475,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'asEventActor':
             case 'links':
             case 'networks':
+            case 'variants':
                 $this->assertArray($valueData, $keyName);
                 $keyMatch = match ($keyName) {
                     'dsData' => DsDataDefinition::class,
@@ -478,6 +485,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     'remarks' => RemarksDefinition::class,
                     'publicIds' => PublicIdsDefinitions::class,
                     'networks' => NetworksDefinition::class,
+                    'variants' => VariantsDefinition::class,
                     'links' => Link::class,
                     'events',
                     'asEventActor' => EventsCollection::class,
@@ -534,6 +542,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     'asEventActor' => new AsEventActor(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof EventsCollection;
+                        }),
+                    )),
+                    'variants' => new Variants(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof VariantsDefinition;
                         }),
                     )),
                     'networks' => new Networks(...array_values(
@@ -654,6 +667,8 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case EventsCollection::class:
             case RemarksDefinition::class:
             case NetworksDefinition::class:
+            case VariantsDefinition::class:
+            case 'network':
             case VCardParameters::class:
             case NoticesDefinition::class:
             case NameServersDefinition::class:
@@ -694,6 +709,16 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                         ),
                     ),
                     RemarksDefinition::class => new RemarksDefinition(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    'network' => new Network(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof RdapResponseDataNamedInterface;
+                        }),
+                    )),
+                    VariantsDefinition::class => new VariantsDefinition(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof RdapResponseDataNamedInterface;
                         }),
