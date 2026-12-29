@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArrayAccess\RdapClient\Tests\Integration;
 
 use ArrayAccess\RdapClient\Client;
+use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseDefinitionInterface;
 use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -223,6 +224,37 @@ final class ClientTest extends TestCase
         self::assertSame(
             '{"objectClassName":"domain","secureDNS":{"delegationSigned":true,"dsData":[{"keyTag":1}]}}',
             (string) $this->lookupDomain(['secureDNS' => ['delegationSigned' => true, 'dsData' => $records]])
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    #[DataProvider('provideMalformedResponses')]
+    public function testMalformedValueIsRejected(array $response): void
+    {
+        $this->expectException(InvalidDataTypeException::class);
+
+        $this->lookupDomain($response);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function provideMalformedResponses(): iterable
+    {
+        yield 'IP addresses' => [['nameservers' => [['ipAddresses' => ['v4' => '192.0.2.1']]]]];
+        yield 'public identifier' => [['publicIds' => ['1']]];
+        yield 'vCard type' => [['entities' => [['vcardArray' => ['vcard', [['fn', [], 1, 'Example']]]]]]];
+        yield 'date' => [['events' => [['eventDate' => 'not a date']]]];
+        yield 'AS number' => [['startAutnum' => 3333.5]];
+    }
+
+    public function testEmptyObjectsAreKept(): void
+    {
+        self::assertSame(
+            '{"objectClassName":"domain","notices":[[]]}',
+            (string) $this->lookupDomain(['notices' => [[]]])
         );
     }
 

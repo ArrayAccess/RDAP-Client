@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
+use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Interfaces\RdapServiceInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataStringableInterface;
@@ -10,7 +11,9 @@ use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Exception;
 use Stringable;
+use function sprintf;
 
 abstract class AbstractDateData implements RdapResponseDataStringableInterface, RdapResponseDataNamedInterface
 {
@@ -26,11 +29,20 @@ abstract class AbstractDateData implements RdapResponseDataStringableInterface, 
      */
     protected DateTimeInterface $values;
 
+    /**
+     * Constructor
+     *
+     * @param string|Stringable|DateTimeInterface $data
+     * @throws InvalidDataTypeException if the date is not valid
+     */
     public function __construct(string|Stringable|DateTimeInterface $data)
     {
         if (!$data instanceof DateTimeInterface) {
-            /** @noinspection PhpUnhandledExceptionInspection */
-            $data = new DateTimeImmutable((string) $data);
+            try {
+                $data = new DateTimeImmutable((string) $data);
+            } catch (Exception $e) {
+                throw new InvalidDataTypeException(sprintf('Date "%s" is not valid', $data), 0, $e);
+            }
         }
         if (!$data instanceof DateTimeImmutable) {
             $data = DateTimeImmutable::createFromInterface($data);
