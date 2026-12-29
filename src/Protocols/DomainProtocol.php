@@ -12,6 +12,7 @@ use ArrayAccess\RdapClient\Interfaces\RdapRequestInterface;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Services\DomainService;
+use ArrayAccess\RdapClient\Services\ReverseZone;
 
 use function sprintf;
 
@@ -53,6 +54,27 @@ class DomainProtocol extends AbstractRdapProtocol
             $this->services = $this->loadService(DomainService::class, self::DOMAIN_URI);
         }
         return $this->services;
+    }
+
+    /**
+     * @inheritDoc
+     *
+     * The bootstrap file of the domains does not list `arpa`: a reverse DNS domain is served by the
+     * registry of its IP network.
+     */
+    protected function findServerURL(string $target): ?string
+    {
+        $network = ReverseZone::toIpv4Network($target);
+        if ($network !== null) {
+            return $this->getClient()->getProtocol(RdapClientInterface::IPV4)->getService()->getRdapURL($network);
+        }
+
+        $network = ReverseZone::toIpv6Network($target);
+        if ($network !== null) {
+            return $this->getClient()->getProtocol(RdapClientInterface::IPV6)->getService()->getRdapURL($network);
+        }
+
+        return parent::findServerURL($target);
     }
 
     /**
