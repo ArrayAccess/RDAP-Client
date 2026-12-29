@@ -18,6 +18,7 @@ use ArrayAccess\RdapClient\Response\Definitions\DomainDefinition;
 use ArrayAccess\RdapClient\Response\DomainResponse;
 use ArrayAccess\RdapClient\Response\Ipv4Response;
 use ArrayAccess\RdapClient\Response\Ipv6Response;
+use ArrayAccess\RdapClient\Services\AbstractRdapService;
 use ArrayAccess\RdapClient\Tests\Double\ArrayCache;
 use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -296,6 +297,25 @@ final class ClientTest extends TestCase
         $client->request('193.0.6.139')->getResponse();
 
         self::assertSame(['https://rdap.db.ripe.net/ip/193.0.6.139'], $http->getRequestedUrls());
+    }
+
+    public function testBootstrapFileIsCachedForTheChosenTime(): void
+    {
+        $default = AbstractRdapService::cacheExpirations();
+        $cache = new ArrayCache();
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+
+        try {
+            AbstractRdapService::setCacheExpirations(86400);
+            $this->lookup('193.0.6.139', $cache);
+        } finally {
+            AbstractRdapService::setCacheExpirations($default);
+        }
+
+        self::assertSame(
+            ['rdap-client.bootstrap.' . md5('https://data.iana.org/rdap/ipv4.json') => 86400],
+            $cache->getTtls(),
+        );
     }
 
     public function testInvalidCachedBootstrapFileIsFetchedAgain(): void

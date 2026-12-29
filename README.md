@@ -125,7 +125,7 @@ $response = $client->domain('google.com')
 
 The client sends every request, for the IANA bootstrap files and for the RDAP queries, through the [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client it is given, so timeouts, proxies, retries, redirects and logging follow your application's configuration. It also needs a [PSR-17](https://www.php-fig.org/psr/psr-17/) request factory, unless the HTTP client is one.
 
-An optional [PSR-16](https://www.php-fig.org/psr/psr-16/) cache stores the bootstrap files for `AbstractRdapService::cacheExpirations()` seconds. Without it, each protocol of a client fetches its bootstrap file once.
+An optional [PSR-16](https://www.php-fig.org/psr/psr-16/) cache stores the bootstrap files for one hour, or for the number of seconds, up to 7 days, given to `AbstractRdapService::setCacheExpirations()` before the first request. Without it, each protocol of a client fetches its bootstrap file once.
 
 ```php
 use ArrayAccess\RdapClient\Client;

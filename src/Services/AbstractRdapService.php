@@ -107,12 +107,14 @@ abstract class AbstractRdapService implements RdapServiceInterface
     }
 
     /**
-     * Set the expiration time
+     * Set the number of seconds the bootstrap files stay in the cache, for every service and client
+     *
+     * It applies to the files cached from then on, so call it before the first request.
      *
      * @param int<60, 604800> $expires
      * @return void
      */
-    public function setCacheExpirations(int $expires): void
+    public static function setCacheExpirations(int $expires): void
     {
         self::$cacheExpirations = max(min($expires, self::MAX_EXPIRES), 60);
     }
