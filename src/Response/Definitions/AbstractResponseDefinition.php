@@ -400,32 +400,30 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 }
                 $data = new IpAddresses(...$values);
                 break;
+            case 'delegationSigned':
+            case 'zoneSigned':
+                $this->assertBoolean($valueData, $keyName);
+                $data = $keyName === 'zoneSigned' ? new ZoneSigned($valueData) : new DelegationSigned($valueData);
+                break;
             case 'secureDNS':
                 $this->assertArray($valueData, $keyName);
-                $data = [];
-                if (($valueData['delegationSigned'] ?? null) !== null) {
-                    $this->assertBoolean($valueData['delegationSigned'], $keyName);
-                    $data[] = new DelegationSigned($valueData['delegationSigned']);
-                } elseif (($valueData['zoneSigned'] ?? null) !== null) {
-                    $this->assertBoolean($valueData['zoneSigned'], $keyName);
-                    $data[] = new ZoneSigned($valueData['zoneSigned']);
-                } elseif (($valueData['dsData'] ?? null) !== null) {
-                    $this->assertArray($valueData['dsData'], $keyName);
-                    $values = [];
-                    foreach ($valueData['dsData'] as $item) {
-                        $values[] = $this->createObject(
-                            DsDataDefinition::class,
-                            $item,
-                            $depth + 1,
-                        );
+                $this->assertArrayStringKey($valueData, $keyName);
+                $values = [];
+                foreach ($valueData as $key => $item) {
+                    if ($item === null) {
+                        continue;
                     }
-                    $values = array_filter($values, static function ($item) {
-                        return $item instanceof DsDataDefinition;
-                    });
-                    $values = array_values($values);
-                    $data[] = new DsData(...$values);
+                    $values[] = $this->createObject(
+                        $key,
+                        $item,
+                        $depth + 1,
+                    );
                 }
-                $data = new SecureDNS(...$data);
+                $data = new SecureDNS(...array_values(
+                    array_filter($values, static function ($item) {
+                        return $item instanceof RdapResponseDataNamedInterface;
+                    }),
+                ));
                 break;
             case 'vcardArray':
                 $this->assertArray($valueData, $keyName);
@@ -445,6 +443,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                 });
                 $data = new VcardArray(...$values);
                 break;
+            case 'dsData':
             case 'publicIds':
             case 'notices':
             case 'nameservers':
@@ -456,6 +455,7 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
             case 'networks':
                 $this->assertArray($valueData, $keyName);
                 $keyMatch = match ($keyName) {
+                    'dsData' => DsDataDefinition::class,
                     'notices' => NoticesDefinition::class,
                     'nameservers' => NameServersDefinition::class,
                     'entities' => EntityDefinitionObjectClassName::class,
@@ -475,6 +475,11 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
                     );
                 }
                 $data = match ($keyName) {
+                    'dsData' => new DsData(...array_values(
+                        array_filter($values, static function ($item) {
+                            return $item instanceof DsDataDefinition;
+                        }),
+                    )),
                     'notices' => new Notices(...array_values(
                         array_filter($values, static function ($item) {
                             return $item instanceof NoticesDefinition;

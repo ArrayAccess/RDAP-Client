@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Response\Data\Abstracts;
 
-use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataInterface;
+use ArrayAccess\RdapClient\Interfaces\ResponseData\RdapResponseDataNamedInterface;
 use ArrayAccess\RdapClient\Response\Traits\AllowedKeyDataTraits;
 
-abstract class AbstractBooleanData implements RdapResponseDataInterface
+abstract class AbstractBooleanData implements RdapResponseDataNamedInterface
 {
     use AllowedKeyDataTraits;
 
