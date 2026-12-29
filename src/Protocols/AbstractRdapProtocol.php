@@ -108,7 +108,7 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
         if (!$normalize) {
             $this->getService()->throwInvalidTarget($target);
         }
-        $url = $this->getService()->getRdapURL($normalize);
+        $url = $this->findServerURL($normalize);
         if (!$url) {
             throw new RdapServerNotFoundException(
                 sprintf('Could not get Rdap URL for %s', $target)
@@ -123,6 +123,17 @@ abstract class AbstractRdapProtocol implements RdapProtocolInterface
         }
         $path = trim($this->getSearchPath(), '/');
         return rtrim($url, '/') . "/$path/$normalize";
+    }
+
+    /**
+     * Find the base URL of the RDAP server that answers for the target
+     *
+     * @param string $target The normalized target
+     * @return string|null null when no server is known for the target
+     */
+    protected function findServerURL(string $target): ?string
+    {
+        return $this->getService()->getRdapURL($target);
     }
 
     /**
