@@ -131,6 +131,14 @@ final class ClientTest extends TestCase
         self::assertSame(['example_level' => 3], $definition->getRdapConformanceData()?->getPlainData());
     }
 
+    public function testListedObjectHasASingleObjectClassName(): void
+    {
+        self::assertSame(
+            '{"objectClassName":"domain","entities":[{"handle":"A","objectClassName":"entity"}]}',
+            (string) $this->lookupDomain(['entities' => [['handle' => 'A']]])
+        );
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
