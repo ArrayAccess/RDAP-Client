@@ -290,6 +290,37 @@ final class ClientTest extends TestCase
         );
     }
 
+    public function testReverseDnsDomainIsServedByTheRegistryOfItsNetwork(): void
+    {
+        $definition = $this->lookupFile(
+            '8.8.8.in-addr.arpa',
+            'https://rdap.arin.net/registry/domain/8.8.8.in-addr.arpa',
+            'rdap/arin-domain-8.8.8.in-addr.arpa.json'
+        );
+
+        self::assertSame('8.8.8.in-addr.arpa.', $definition->getHandle()?->getPlainData());
+    }
+
+    #[DataProvider('provideReverseDomains')]
+    public function testServerOfAReverseDnsDomain(string $domain, string $url): void
+    {
+        $http = (new FixtureHttpClient())->withBootstrapFiles();
+
+        self::assertSame(
+            $url . $domain,
+            (new Client($http, new Psr17Factory()))->getProtocol(Client::DOMAIN)->getFindURL($domain)
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideReverseDomains(): iterable
+    {
+        yield 'IPv4' => ['6.0.193.in-addr.arpa', 'https://rdap.db.ripe.net/domain/'];
+        yield 'IPv6' => ['8.e.2.0.c.7.6.0.1.0.0.2.ip6.arpa', 'https://rdap.db.ripe.net/domain/'];
+    }
+
     private function lookupFile(string $target, string $url, string $file): RdapResponseDefinitionInterface
     {
         return $this->lookup($target, (new FixtureHttpClient())->withBootstrapFiles()->withFile($url, $file));
