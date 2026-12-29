@@ -167,7 +167,7 @@ try {
 }
 ```
 
-The other exceptions tell what is wrong before or after the request:
+The other exceptions tell what is wrong before or after the request. They all implement `RdapExceptionInterface`, as the two above, so one `catch` is enough when a failed lookup must not stop your application:
 
 | Exception                     | Thrown by                               | When                                                          |
 |-------------------------------|-----------------------------------------|---------------------------------------------------------------|

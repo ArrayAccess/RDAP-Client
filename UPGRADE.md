@@ -37,6 +37,10 @@ A failed request is no longer remembered: the next call to `getResponse()` sends
 
 A target that is not valid for its protocol throws `InvalidTargetException` too, still once the response is asked for. A `catch (InvalidServiceDefinitionException)`, which 1.x threw then, still works, as the new exception extends it.
 
+### The exceptions share an interface
+
+Every exception of the library implements `Interfaces\RdapExceptionInterface`. Each keeps its parent, `RuntimeException` or `InvalidArgumentException`.
+
 ### `setCacheExpirations()` is static
 
 `AbstractRdapService::setCacheExpirations()` sets a value that every service shares, and can now be called before the first bootstrap file is loaded. Calling it on a service still works.

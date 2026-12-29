@@ -7,6 +7,7 @@ namespace ArrayAccess\RdapClient\Tests\Integration;
 use ArrayAccess\RdapClient\Client;
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Exceptions\InvalidTargetException;
+use ArrayAccess\RdapClient\Exceptions\MismatchProtocolBehaviorException;
 use ArrayAccess\RdapClient\Exceptions\RdapRemoteRequestException;
 use ArrayAccess\RdapClient\Exceptions\RdapResponseException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseInterface;
@@ -473,6 +474,15 @@ final class ClientTest extends TestCase
         self::assertCount(1, $links);
         self::assertSame('self', $links[0]->getRel()?->getPlainData());
         self::assertSame('https://rdap.verisign.com/com/v1/domain/example.com', $links[0]->getHref()?->getPlainData());
+    }
+
+    public function testUrlWithoutSearchPathFails(): void
+    {
+        $request = new Client($this->http, new Psr17Factory())->request('example.com');
+
+        $this->expectException(MismatchProtocolBehaviorException::class);
+
+        $request->withRdapSearchURL('example.com');
     }
 
     public function testLinkLanguageGivenAsStringIsRead(): void

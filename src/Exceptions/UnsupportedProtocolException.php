@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
 
+use ArrayAccess\RdapClient\Interfaces\RdapExceptionInterface;
 use InvalidArgumentException;
 use Throwable;
 
 use function sprintf;
 
-class UnsupportedProtocolException extends InvalidArgumentException
+class UnsupportedProtocolException extends InvalidArgumentException implements RdapExceptionInterface
 {
     public function __construct(
         protected string $protocolType,

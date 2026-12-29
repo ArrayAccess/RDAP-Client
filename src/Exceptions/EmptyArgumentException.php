@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace ArrayAccess\RdapClient\Exceptions;
 
+use ArrayAccess\RdapClient\Interfaces\RdapExceptionInterface;
 use InvalidArgumentException;
 use Throwable;
 
-class EmptyArgumentException extends InvalidArgumentException
+class EmptyArgumentException extends InvalidArgumentException implements RdapExceptionInterface
 {
     public function __construct(
         string $message = "",
