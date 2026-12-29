@@ -24,6 +24,10 @@ A network off its prefix boundary is looked up from that boundary: `194.167.137.
 
 The protocols send their messages to the PSR-3 logger of their client. A class implementing `RdapClientInterface` must add `getLogger(): Psr\Log\LoggerInterface`, which may return a `Psr\Log\NullLogger`.
 
+### `RdapClientInterface` declares `getProtocol()`
+
+A protocol can use another one of its client. A class implementing `RdapClientInterface` must add `getProtocol(string $protocolType): RdapProtocolInterface`, as `Client` already had, which returns the same protocol each time it is called with a type.
+
 ### `RdapHttpClientAwareInterface` is merged into `RdapClientInterface`
 
 Every client fetches the bootstrap files and the RDAP responses, so `RdapClientInterface` now declares `getHttpClient()`, `getCache()` and `fetch()`, and `RdapHttpClientAwareInterface` is removed. A class implementing `RdapClientInterface` must add these methods; one implementing `RdapHttpClientAwareInterface` only has to drop it from its `implements` list.

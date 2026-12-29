@@ -24,6 +24,17 @@ interface RdapClientInterface
     public function getLogger(): LoggerInterface;
 
     /**
+     * Get the protocol of a type of target, as set on the client or else by default
+     *
+     * The same protocol is returned each time, so that its bootstrap file is loaded once.
+     *
+     * @param string $protocolType One of the constants of this interface
+     * @return RdapProtocolInterface
+     * @throws \ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException if the protocol is not supported
+     */
+    public function getProtocol(string $protocolType): RdapProtocolInterface;
+
+    /**
      * Get the PSR-18 HTTP client
      *
      * @return ClientInterface
