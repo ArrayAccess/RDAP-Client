@@ -9,6 +9,9 @@ use ArrayAccess\RdapClient\Response\Data\Definitions\EntityDefinitionObjectClass
 
 use function array_values;
 
+/**
+ * @extends AbstractRdapResponseDataRecursiveArray<list<EntityDefinitionObjectClassName>>
+ */
 class Entities extends AbstractRdapResponseDataRecursiveArray
 {
     protected string $name = 'entities';
@@ -16,5 +19,15 @@ class Entities extends AbstractRdapResponseDataRecursiveArray
     public function __construct(EntityDefinitionObjectClassName ...$data)
     {
         $this->values = array_values($data);
+    }
+
+    /**
+     * Get the entities
+     *
+     * @return list<EntityDefinitionObjectClassName>
+     */
+    public function getEntities(): array
+    {
+        return $this->values;
     }
 }

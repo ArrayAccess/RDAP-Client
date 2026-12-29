@@ -127,9 +127,9 @@ A class extending `AbstractIPProtocol` must implement `canonicalize()`, which re
 
 A class extending `AbstractResponseDefinition` no longer gets its properties filled by name: it must override `fill()`, set its own properties there, and hand the other keys to its parent, as `DomainDefinition` does.
 
-#### The response definitions give the remarks
+#### The response definitions give the remarks, the organization and the URL of the object
 
-`RdapResponseDefinitionInterface` declares `getRemarks(): ?Remarks`: a class implementing it without extending `AbstractResponseDefinition` must add this method.
+`RdapResponseDefinitionInterface` declares `getRemarks(): ?Remarks`, `getRegistrantOrganization(): ?string` and `getSelfURL(): ?string`: a class implementing it without extending `AbstractResponseDefinition` must add these methods.
 
 #### Interfaces declare their return types
 

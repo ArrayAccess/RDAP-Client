@@ -75,8 +75,9 @@ foreach ($definition->getLinks()?->getLinks() ?? [] as $link) {
 }
 
 // the registrar, the contacts…, with their roles and their vCard (RFC 7095)
-foreach ($definition->getEntities()?->getPlainData() ?? [] as $entity) {
-    echo implode(', ', $entity['roles'] ?? []), PHP_EOL; // registrar
+foreach ($definition->getEntities()?->getEntities() ?? [] as $entity) {
+    echo implode(', ', $entity->getRoles()?->getPlainData() ?? []), ': '; // registrar
+    echo $entity->getVcardArray()?->getText('fn'), PHP_EOL; // RESERVED-Internet Assigned Numbers Authority
 }
 
 // some members belong to one type of object
@@ -100,6 +101,16 @@ $definition = $client->ipv4('193.0.6.139')->getResponse()->getDefinition();
 $definition->getRdapConformanceData()?->getPlainData()['cidr0_cidrs'] ?? null;
 // [['v4prefix' => '193.0.0.0', 'length' => 21]]
 ```
+
+`getRegistrantOrganization()` names the organization that holds the object, and `getSelfURL()` gives the URL of the object at the server that answered, for instance once the HTTP client has followed a redirection from one registry to another:
+
+```php
+$definition = $client->ipv4('129.175.0.0/16')->getResponse()->getDefinition();
+$definition->getRegistrantOrganization(); // UNIVERSITE PARIS-SACLAY
+$definition->getSelfURL(); // https://rdap.db.ripe.net/ip/129.175.0.0/16, though the IANA lists ARIN
+```
+
+Both return `null` when the server does not tell: many networks assigned by a provider name no organization.
 
 A definition can be encoded to JSON, with its dates in UTC. `$response->getResponseJson()` gives the response as the server sent it, members the library does not know included.
 

@@ -476,6 +476,68 @@ final class ClientTest extends TestCase
         self::assertSame('https://rdap.verisign.com/com/v1/domain/example.com', $links[0]->getHref()?->getPlainData());
     }
 
+    /**
+     * @param list<array<string, mixed>> $entities
+     */
+    #[DataProvider('provideRegistrants')]
+    public function testRegistrantOrganization(array $entities, ?string $expected): void
+    {
+        $this->withDomain(['entities' => $entities]);
+
+        self::assertSame($expected, $this->lookup('example.com')->getDefinition()->getRegistrantOrganization());
+    }
+
+    /**
+     * @return iterable<string, array{list<array<string, mixed>>, string|null}>
+     */
+    public static function provideRegistrants(): iterable
+    {
+        $entity = static fn(string $role, array $properties): array => [
+            'objectClassName' => 'entity',
+            'roles' => [$role],
+            'vcardArray' => ['vcard', array_map(
+                static fn(string $name, string|array $value): array => [$name, [], 'text', $value],
+                array_keys($properties),
+                $properties,
+            )],
+        ];
+        $maintainer = $entity('registrant', ['fn' => 'EXAMPLE-MNT', 'kind' => 'individual', 'org' => 'ORG-EX1-RIPE']);
+
+        yield 'organization' => [[$entity('registrant', ['fn' => 'Example', 'kind' => 'org'])], 'Example'];
+        yield 'organization listed after a maintainer' => [
+            [$maintainer, $entity('registrant', ['fn' => 'Example', 'kind' => 'org'])],
+            'Example',
+        ];
+        yield 'maintainer of the RIPE NCC only' => [[$maintainer], null];
+        yield 'vCard without a kind' => [[$entity('registrant', ['fn' => '', 'org' => 'Example'])], 'Example'];
+        yield 'organization given in parts' => [[$entity('registrant', ['org' => ['Example', 'Unit']])], null];
+        yield 'empty name' => [[$entity('registrant', ['fn' => ' ', 'kind' => 'org'])], null];
+        yield 'other role' => [[$entity('registrar', ['fn' => 'Example', 'kind' => 'org'])], null];
+        yield 'no vCard' => [[['objectClassName' => 'entity', 'roles' => ['registrant']]], null];
+        yield 'no entity' => [[], null];
+    }
+
+    public function testRegistrantOrganizationOfRecordedNetwork(): void
+    {
+        $this->http->withFile('https://rdap.db.ripe.net/ip/193.0.6.139', 'rdap/ripe-ip-193.0.6.139.json');
+
+        self::assertSame(
+            'Reseaux IP Europeens Network Coordination Centre (RIPE NCC)',
+            $this->lookup('193.0.6.139')->getDefinition()->getRegistrantOrganization(),
+        );
+    }
+
+    public function testSelfUrlTellsWhichServerAnswered(): void
+    {
+        // the ARIN redirects to the RIPE NCC, and the HTTP client follows
+        $this->http->withFile('https://rdap.arin.net/registry/ip/129.175.0.0/16', 'rdap/ripe-ip-193.0.6.139.json');
+
+        self::assertSame(
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            $this->lookup('129.175.0.0/16')->getDefinition()->getSelfURL(),
+        );
+    }
+
     public function testUrlWithoutSearchPathFails(): void
     {
         $request = new Client($this->http, new Psr17Factory())->request('example.com');
@@ -483,6 +545,13 @@ final class ClientTest extends TestCase
         $this->expectException(MismatchProtocolBehaviorException::class);
 
         $request->withRdapSearchURL('example.com');
+    }
+
+    public function testMissingSelfLinkGivesNoUrl(): void
+    {
+        $this->withDomain(['links' => [['rel' => 'related', 'href' => 'https://example.com/']]]);
+
+        self::assertNull($this->lookup('example.com')->getDefinition()->getSelfURL());
     }
 
     public function testLinkLanguageGivenAsStringIsRead(): void
