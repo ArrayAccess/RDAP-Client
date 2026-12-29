@@ -131,6 +131,22 @@ interface RdapResponseDefinitionInterface extends Stringable, JsonSerializable
     public function getEntities(): ?Entities;
 
     /**
+     * Get the name of the organization that holds the object
+     *
+     * @return string|null null when the server names no organization among the registrants
+     */
+    public function getRegistrantOrganization(): ?string;
+
+    /**
+     * Get the URL the server gives for the object, in its `self` link
+     *
+     * When the HTTP client followed a redirection, it tells which server answered.
+     *
+     * @return string|null null when the server sent no such link
+     */
+    public function getSelfURL(): ?string;
+
+    /**
      * Get the name
      * @return Name|null
      */

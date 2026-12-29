@@ -920,6 +920,36 @@ abstract class AbstractResponseDefinition implements RdapResponseDefinitionInter
     /**
      * @inheritDoc
      */
+    public function getRegistrantOrganization(): ?string
+    {
+        foreach (($this->getEntities()?->getEntities() ?? []) as $entity) {
+            $organization = $entity->hasRole('registrant') ? $entity->getOrganizationName() : null;
+            if ($organization !== null) {
+                return $organization;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getSelfURL(): ?string
+    {
+        foreach (($this->getLinks()?->getLinks() ?? []) as $link) {
+            $url = $link->getHref()?->getPlainData();
+            if ($link->getRel()?->getPlainData() === 'self' && $url !== null && $url !== '') {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @inheritDoc
+     */
     public function getName(): ?Name
     {
         return $this->name;
