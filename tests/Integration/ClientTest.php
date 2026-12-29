@@ -7,6 +7,8 @@ namespace ArrayAccess\RdapClient\Tests\Integration;
 use ArrayAccess\RdapClient\Client;
 use ArrayAccess\RdapClient\Exceptions\InvalidDataTypeException;
 use ArrayAccess\RdapClient\Interfaces\RdapResponseDefinitionInterface;
+use ArrayAccess\RdapClient\Response\Definitions\DomainDefinition;
+use ArrayAccess\RdapClient\Response\Definitions\IpDefinition;
 use ArrayAccess\RdapClient\Tests\Double\FixtureHttpClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -255,6 +257,36 @@ final class ClientTest extends TestCase
         self::assertSame(
             '{"objectClassName":"domain","notices":[[]]}',
             (string) $this->lookupDomain(['notices' => [[]]])
+        );
+    }
+
+    public function testMembersOfAnIpNetworkAreGiven(): void
+    {
+        $definition = $this->lookupFile(
+            '193.0.6.139',
+            'https://rdap.db.ripe.net/ip/193.0.6.139',
+            'rdap/ripe-ip-193.0.6.139.json'
+        );
+
+        self::assertInstanceOf(IpDefinition::class, $definition);
+        self::assertSame('ASSIGNED PA', $definition->getType()?->getPlainData());
+        self::assertSame('NL', $definition->getCountry()?->getPlainData());
+        self::assertSame('193.0.0.0 - 193.0.23.255', $definition->getParentHandle()?->getPlainData());
+        self::assertNotEmpty($definition->getRemarks()?->getValues());
+    }
+
+    public function testMembersOfADomainAreGiven(): void
+    {
+        $definition = $this->lookupDomain([
+            'publicIds' => [['type' => 'Registrar ID', 'identifier' => '1']],
+            'port43' => 'whois.example.com',
+        ]);
+
+        self::assertInstanceOf(DomainDefinition::class, $definition);
+        self::assertSame('whois.example.com', $definition->getPort43()?->getPlainData());
+        self::assertSame(
+            '[{"type":"Registrar ID","identifier":"1"}]',
+            json_encode($definition->getPublicIds())
         );
     }
 
