@@ -105,6 +105,10 @@ The protocols send their messages to the PSR-3 logger of their client. A class i
 
 A protocol can use another one of its client. A class implementing `RdapClientInterface` must add `getProtocol(string $protocolType): RdapProtocolInterface`, as `Client` already had, which returns the same protocol each time it is called with a type.
 
+#### `RdapClientInterface` declares `request()`
+
+Code that depends on the interface can now look up a target without knowing the class of the client. A class implementing `RdapClientInterface` must add `request(string|int $target, ?string $protocol = null): RdapRequestInterface`, as `Client` already had.
+
 #### `RdapHttpClientAwareInterface` is merged into `RdapClientInterface`
 
 Every client fetches the bootstrap files and the RDAP responses, so `RdapClientInterface` now declares `getHttpClient()`, `getCache()` and `fetch()`, and `RdapHttpClientAwareInterface` is removed. A class implementing `RdapClientInterface` must add these methods; one implementing `RdapHttpClientAwareInterface` only has to drop it from its `implements` list. Its `fetch()` must throw for any status outside 2xx, instead of returning the body, and its `getHttpClient()` never returns `null`.
