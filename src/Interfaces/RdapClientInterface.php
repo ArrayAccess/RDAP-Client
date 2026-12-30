@@ -17,6 +17,19 @@ interface RdapClientInterface
     public const ASN = 'asn';
 
     /**
+     * Get the request to send for a target
+     *
+     * @param string|int $target an integer is an autonomous system number
+     * @param string|null $protocol One of the constants of this interface, or null to guess it from the target
+     * @return RdapRequestInterface
+     * @throws \ArrayAccess\RdapClient\Exceptions\EmptyArgumentException if the target is empty
+     * @throws \ArrayAccess\RdapClient\Exceptions\InvalidTargetException if no protocol is given and the type of the
+     *      target can not be guessed
+     * @throws \ArrayAccess\RdapClient\Exceptions\UnsupportedProtocolException if the protocol is not supported
+     */
+    public function request(string|int $target, ?string $protocol = null): RdapRequestInterface;
+
+    /**
      * Get the PSR-3 logger the protocols send their messages to
      *
      * @return LoggerInterface a logger that discards every message when none was given
