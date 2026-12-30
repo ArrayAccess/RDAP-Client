@@ -47,7 +47,7 @@ class Client implements RdapClientInterface, LoggerAwareInterface
     /**
      * @var string Version
      */
-    public const VERSION = '1.1.0';
+    public const VERSION = '2.0.0';
 
     /**
      * @var array<string, class-string<RdapProtocolInterface>>
